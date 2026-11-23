@@ -1,445 +1,91 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MediSaaS Healthcare — Modern Hospital Network & Patient Portal</title>
+{% extends "website/base_website.html" %}
+{% load static %}
 
-  <!-- Google Fonts & Bootstrap 5 CSS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+{% block title %}MediSaaS Healthcare &mdash; Modern Hospital Network & Patient Portal{% endblock %}
+{% block meta_description %}MediSaaS Healthcare: Multi-hospital network offering certified specialist consultations, conflict-free appointment booking, digital prescriptions, and online lab reports.{% endblock %}
+{% block body_class %}index-page{% endblock %}
 
-  <style>
-    :root {
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --secondary: #0ea5e9;
-      --navy: #0f172a;
-      --slate-50: #f8fafc;
-      --slate-100: #f1f5f9;
-      --slate-700: #334155;
-    }
+{% block content %}
 
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #1e293b;
-      background-color: #ffffff;
-      overflow-x: hidden;
-    }
-
-    h1, h2, h3, h4, h5, .brand-font {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-
-    /* ── Sticky Modern Navbar ─────────────────────────────────── */
-    .hospital-navbar {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-      position: sticky;
-      top: 0;
-      z-index: 1050;
-      padding: 14px 0;
-      transition: all 0.2s ease;
-    }
-
-    .brand-logo-text {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: -0.5px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-    }
-
-    .brand-logo-icon {
-      width: 42px;
-      height: 42px;
-      background: linear-gradient(135deg, #0284c7, #0284c7);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 22px;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
-    }
-
-    .nav-link {
-      font-weight: 500;
-      font-size: 15px;
-      color: #475569 !important;
-      padding: 8px 14px !important;
-      transition: color 0.15s ease;
-    }
-
-    .nav-link:hover {
-      color: var(--primary) !important;
-    }
-
-    /* ── Hero Section ─────────────────────────────────────────── */
-    .hero-section {
-      background: radial-gradient(circle at 80% 20%, rgba(2, 132, 199, 0.08) 0%, rgba(255, 255, 255, 0) 70%),
-                  linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
-      padding: 70px 0 60px;
-      position: relative;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: 600;
-      font-size: 13px;
-      padding: 6px 16px;
-      border-radius: 30px;
-      border: 1px solid #bae6fd;
-      margin-bottom: 20px;
-    }
-
-    .hero-title {
-      font-size: 52px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: var(--navy);
-      letter-spacing: -1.2px;
-      margin-bottom: 20px;
-    }
-
-    .hero-title span {
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-subtitle {
-      font-size: 18px;
-      color: #64748b;
-      line-height: 1.6;
-      margin-bottom: 32px;
-      max-width: 580px;
-    }
-
-    /* ── Quick Patient Action Cards ───────────────────────────── */
-    .action-card {
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 24px;
-      border: 1px solid #e2e8f0;
-      transition: all 0.25s ease;
-      height: 100%;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .action-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 30px -10px rgba(0,0,0,0.08);
-      border-color: #bae6fd;
-      color: inherit;
-    }
-
-    .action-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      margin-bottom: 16px;
-    }
-
-    /* ── Emergency Strip ──────────────────────────────────────── */
-    .emergency-strip {
-      background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
-      color: #ffffff;
-      padding: 14px 0;
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    /* ── Specialty Card ───────────────────────────────────────── */
-    .specialty-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 24px;
-      text-align: center;
-      transition: all 0.2s ease;
-      height: 100%;
-    }
-
-    .specialty-card:hover {
-      border-color: var(--primary);
-      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.08);
-      transform: translateY(-3px);
-    }
-
-    /* ── Doctor Card ──────────────────────────────────────────── */
-    .doctor-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 20px;
-      overflow: hidden;
-      transition: all 0.2s ease;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .doctor-card:hover {
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.08);
-      transform: translateY(-4px);
-      border-color: #93c5fd;
-    }
-
-    .doctor-avatar-box {
-      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
-      padding: 30px;
-      text-align: center;
-    }
-
-    .doctor-avatar {
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid #0284c7;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 40px;
-      color: #0284c7;
-      box-shadow: 0 8px 16px rgba(2, 132, 199, 0.15);
-    }
-
-    /* ── Role Portal Cards ────────────────────────────────────── */
-    .portal-launch-card {
-      background: #ffffff;
-      border-radius: 20px;
-      border: 1px solid #e2e8f0;
-      padding: 28px 24px;
-      transition: all 0.25s ease;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .portal-launch-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.12);
-    }
-
-    /* ── Footer ───────────────────────────────────────────────── */
-    .hospital-footer {
-      background: #0f172a;
-      color: #94a3b8;
-      padding: 64px 0 24px;
-    }
-
-    .hospital-footer h5 {
-      color: #ffffff;
-      font-weight: 700;
-      margin-bottom: 20px;
-      font-size: 16px;
-    }
-
-    .footer-link {
-      color: #94a3b8;
-      text-decoration: none;
-      display: block;
-      margin-bottom: 10px;
-      font-size: 14px;
-      transition: color 0.15s ease;
-    }
-
-    .footer-link:hover {
-      color: #38bdf8;
-    }
-
-    @media (max-width: 768px) {
-      .hero-title {
-        font-size: 36px;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- ── 24/7 Emergency Header Strip ───────────────────────────────── -->
-  <div class="emergency-strip">
-    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-shield-fill-exclamation fs-5"></i>
-        <span><strong>24/7 Emergency & Critical Trauma Care:</strong> Call Hotline <strong>+91 22 2847 9000</strong></span>
-      </div>
-      <div class="d-flex align-items-center gap-3">
-        <span><i class="bi bi-geo-alt-fill me-1"></i> Multi-Hospital Network</span>
-        <span><i class="bi bi-telephone-fill me-1"></i> Ambulance: Dial <strong>108</strong></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── Main Navbar ────────────────────────────────────────────────── -->
-  <nav class="hospital-navbar">
-    <div class="container d-flex align-items-center justify-content-between">
-      
-      <!-- Brand Logo -->
-      <a href="{% url 'landing' %}" class="brand-logo-text">
-        <div class="brand-logo-icon">
-          <i class="bi bi-heart-pulse-fill"></i>
-        </div>
-        <div>
-          <div>MediSaaS Healthcare</div>
-          <div style="font-size: 11px; color: #64748b; font-weight: normal; letter-spacing: 0;">Multi-Hospital Patient Network</div>
-        </div>
-      </a>
-
-      <!-- Desktop Nav Links -->
-      <ul class="nav d-none d-lg-flex align-items-center gap-1">
-        <li class="nav-item"><a href="{% url 'landing' %}" class="nav-link active">Home</a></li>
-        <li class="nav-item"><a href="{% url 'services_view' %}" class="nav-link">Specialties & Care</a></li>
-        <li class="nav-item"><a href="{% url 'doctors_directory' %}" class="nav-link">Find Doctors</a></li>
-        <li class="nav-item"><a href="{% url 'patient_portal' %}" class="nav-link">Patient Portal</a></li>
-        <li class="nav-item"><a href="{% url 'portals_gateway' %}" class="nav-link">Staff & Admin Portals</a></li>
-      </ul>
-
-      <!-- Action Buttons -->
-      <div class="d-flex align-items-center gap-2">
-        <a href="{% url 'patient_portal' %}" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold d-none d-sm-inline-flex" style="font-size: 14px;">
-          <i class="bi bi-person-circle me-1"></i> Patient Portal
-        </a>
-        <a href="{% url 'book_appointment' %}" class="btn btn-primary rounded-pill px-3 py-2 fw-semibold" style="font-size: 14px; background: #0284c7; border-color: #0284c7;">
-          <i class="bi bi-calendar2-plus me-1"></i> Book Appointment
-        </a>
-      </div>
-
-    </div>
-  </nav>
-
-  <!-- ── Hero Banner Section ────────────────────────────────────────── -->
-  <section class="hero-section">
+  <!-- ── 1. Hero Section ─────────────────────────────────────────── -->
+  <section id="hero" class="hero section">
     <div class="container">
-      <div class="row align-items-center g-5">
+      <div class="row align-items-center g-4">
         
-        <div class="col-lg-7">
-          <div class="hero-badge">
-            <i class="bi bi-patch-check-fill text-primary"></i>
-            Accredited Hospital Network & Digital Patient Care
-          </div>
-          <h1 class="hero-title">
-            Compassionate Care,<br>
-            <span>Advanced Technology.</span>
-          </h1>
-          <p class="hero-subtitle">
-            Book certified specialists in seconds, consult top physicians, and instantly access your electronic prescriptions, lab reports, and medical history in one unified patient portal.
-          </p>
+        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+          <div class="hero-content">
+            <div class="trust-badges mb-3">
+              <div class="badge-item">
+                <i class="bi bi-shield-check"></i>
+                <span>Accredited Multi-Hospital Healthcare Network</span>
+              </div>
+            </div>
+            <h1>Compassionate Care,<br><span class="highlight">Advanced Technology.</span></h1>
+            <p class="hero-description">
+              Book certified specialists in seconds, consult top physicians across partner hospitals, and access your electronic prescriptions, lab reports, and medical history in one unified patient portal.
+            </p>
+            <div class="hero-actions">
+              <a href="{% url 'book_appointment' %}" class="btn btn-primary">
+                <i class="bi bi-calendar2-check me-2"></i> Book Consultation
+              </a>
+              <a href="{% url 'patient_portal' %}" class="btn btn-outline">
+                <i class="bi bi-search me-2"></i> Patient Portal
+              </a>
+            </div>
+            
+            <div class="hero-stats">
+              <div class="stat-item">
+                <h3><span data-purecounter-start="0" data-purecounter-end="{{ stats.patients_treated }}" data-purecounter-duration="1" class="purecounter">{{ stats.patients_treated }}</span>+</h3>
+                <p>Patients Treated</p>
+              </div>
+              <div class="stat-item">
+                <h3><span data-purecounter-start="0" data-purecounter-end="{{ stats.doctors_count }}" data-purecounter-duration="1" class="purecounter">{{ stats.doctors_count }}</span></h3>
+                <p>Specialist Doctors</p>
+              </div>
+              <div class="stat-item">
+                <h3><span data-purecounter-start="0" data-purecounter-end="{{ stats.departments_count }}" data-purecounter-duration="1" class="purecounter">{{ stats.departments_count }}</span></h3>
+                <p>Departments</p>
+              </div>
+            </div>
 
-          <!-- Quick Action CTAs -->
-          <div class="d-flex flex-wrap gap-3 mb-4">
-            <a href="{% url 'book_appointment' %}" class="btn btn-primary btn-lg rounded-pill px-4 py-3 fw-bold shadow-sm" style="background:#0284c7; border-color:#0284c7;">
-              <i class="bi bi-calendar-check me-2"></i> Book Doctor Consultation
-            </a>
-            <a href="{% url 'patient_portal' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4 py-3 fw-semibold">
-              <i class="bi bi-search me-2"></i> Check My Records / Tests
-            </a>
-          </div>
-
-          <!-- Trust Badges -->
-          <div class="d-flex flex-wrap align-items-center gap-4 pt-3 border-top">
-            <div>
-              <div class="fs-4 fw-black text-dark">{{ stats.patients_treated }}+</div>
-              <div class="small text-muted">Patients Treated</div>
-            </div>
-            <div class="border-start ps-4">
-              <div class="fs-4 fw-black text-dark">{{ stats.doctors_count }}</div>
-              <div class="small text-muted">Specialist Doctors</div>
-            </div>
-            <div class="border-start ps-4">
-              <div class="fs-4 fw-black text-dark">{{ stats.departments_count }}</div>
-              <div class="small text-muted">Clinical Departments</div>
-            </div>
-            <div class="border-start ps-4">
-              <div class="fs-4 fw-black text-success">{{ stats.satisfaction_rate }}</div>
-              <div class="small text-muted">Patient Satisfaction</div>
+            <div class="emergency-contact mt-4">
+              <div class="emergency-icon">
+                <i class="bi bi-telephone-plus"></i>
+              </div>
+              <div class="emergency-info">
+                <small>24/7 Trauma &amp; Emergency Helpline</small>
+                <strong>+91 22 2847 9000 &bull; Ambulance: Dial 108</strong>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Hero Right: Quick Appointment Booking Card -->
-        <div class="col-lg-5">
-          <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
-            <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge bg-primary-subtle text-primary p-2 rounded-3"><i class="bi bi-calendar2-heart fs-5"></i></span>
-              <div>
-                <h5 class="fw-bold mb-0">Fast Online Booking</h5>
-                <span class="text-muted small">No waiting queue &bull; Instant confirmation</span>
+        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
+          <div class="hero-visual">
+            <div class="main-image">
+              <img src="{% static 'assets/img/health/facilities-6.webp' %}" alt="MediSaaS Modern Hospital Facility" class="img-fluid">
+              <div class="floating-card appointment-card">
+                <div class="card-icon">
+                  <i class="bi bi-calendar2-heart"></i>
+                </div>
+                <div class="card-content">
+                  <h6>Instant Booking</h6>
+                  <p>Real-Time Queue</p>
+                  <small>Zero Waiting Time</small>
+                </div>
+              </div>
+              <div class="floating-card rating-card">
+                <div class="rating-stars">
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                </div>
+                <h6>{{ stats.satisfaction_rate }}</h6>
+                <small>Patient Rating</small>
               </div>
             </div>
-
-            <form action="{% url 'book_appointment' %}" method="post">
-              {% csrf_token %}
-              
-              <div class="mb-3">
-                <label class="form-label small fw-semibold text-muted">Select Hospital Facility</label>
-                <select name="hospital" class="form-select rounded-3" required>
-                  {% for h in hospitals %}
-                    <option value="{{ h.id }}">{{ h.name }} ({{ h.city }})</option>
-                  {% endfor %}
-                </select>
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label small fw-semibold text-muted">Choose Specialist Doctor</label>
-                <select name="doctor" class="form-select rounded-3" required>
-                  {% for doc in doctors %}
-                    <option value="{{ doc.id }}">Dr. {{ doc.user.get_full_name }} — {{ doc.specialization }} (₹{{ doc.consultation_fee }})</option>
-                  {% endfor %}
-                </select>
-              </div>
-
-              <div class="row g-2 mb-3">
-                <div class="col-6">
-                  <label class="form-label small fw-semibold text-muted">Date</label>
-                  <input type="date" name="appointment_date" class="form-control rounded-3" required />
-                </div>
-                <div class="col-6">
-                  <label class="form-label small fw-semibold text-muted">Preferred Time</label>
-                  <input type="time" name="appointment_time" value="10:00" class="form-control rounded-3" required />
-                </div>
-              </div>
-
-              <div class="row g-2 mb-3">
-                <div class="col-6">
-                  <label class="form-label small fw-semibold text-muted">First Name</label>
-                  <input type="text" name="first_name" placeholder="John" class="form-control rounded-3" required />
-                </div>
-                <div class="col-6">
-                  <label class="form-label small fw-semibold text-muted">Last Name</label>
-                  <input type="text" name="last_name" placeholder="Doe" class="form-control rounded-3" required />
-                </div>
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label small fw-semibold text-muted">Phone Number</label>
-                <input type="tel" name="phone" placeholder="+91 98200 12345" class="form-control rounded-3" required />
-              </div>
-
-              <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold" style="background:#0284c7; border-color:#0284c7;">
-                Confirm & Book Online
-              </button>
-            </form>
           </div>
         </div>
 
@@ -447,47 +93,47 @@
     </div>
   </section>
 
-  <!-- ── Quick Patient Services Row ─────────────────────────────────── -->
-  <section class="py-5 bg-white">
+  <!-- ── 2. Quick Action Cards ────────────────────────────────────── -->
+  <section class="py-5 bg-white border-bottom">
     <div class="container">
       <div class="row g-4">
         
-        <div class="col-md-6 col-lg-3">
-          <a href="{% url 'book_appointment' %}" class="action-card">
-            <div class="action-icon bg-primary-subtle text-primary">
-              <i class="bi bi-calendar2-check"></i>
+        <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+          <a href="{% url 'book_appointment' %}" class="card border h-100 p-4 text-decoration-none shadow-sm rounded-4 transition-all">
+            <div class="rounded-3 p-3 d-inline-flex bg-primary-subtle text-primary mb-3" style="width:52px; height:52px; align-items:center; justify-content:center;">
+              <i class="bi bi-calendar2-plus fs-4"></i>
             </div>
-            <h5 class="fw-bold mb-2">Book Appointment</h5>
-            <p class="text-muted small mb-0">Choose your preferred doctor, slot, and department with zero wait-time.</p>
+            <h5 class="fw-bold text-dark mb-2">Book Appointment</h5>
+            <p class="text-muted small mb-0">Choose your preferred doctor, slot, and department with real-time confirmation.</p>
           </a>
         </div>
 
-        <div class="col-md-6 col-lg-3">
-          <a href="{% url 'doctors_directory' %}" class="action-card">
-            <div class="action-icon bg-success-subtle text-success">
-              <i class="bi bi-person-video3"></i>
+        <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="150">
+          <a href="{% url 'doctors_directory' %}" class="card border h-100 p-4 text-decoration-none shadow-sm rounded-4 transition-all">
+            <div class="rounded-3 p-3 d-inline-flex bg-success-subtle text-success mb-3" style="width:52px; height:52px; align-items:center; justify-content:center;">
+              <i class="bi bi-person-video3 fs-4"></i>
             </div>
-            <h5 class="fw-bold mb-2">Find a Doctor</h5>
-            <p class="text-muted small mb-0">Search over 200+ cardiologists, pediatricians, surgeons, and specialists.</p>
+            <h5 class="fw-bold text-dark mb-2">Find a Specialist</h5>
+            <p class="text-muted small mb-0">Search cardiologists, pediatricians, surgeons, and certified physicians.</p>
           </a>
         </div>
 
-        <div class="col-md-6 col-lg-3">
-          <a href="{% url 'patient_portal' %}" class="action-card">
-            <div class="action-icon bg-info-subtle text-info">
-              <i class="bi bi-file-earmark-medical"></i>
+        <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+          <a href="{% url 'patient_portal' %}" class="card border h-100 p-4 text-decoration-none shadow-sm rounded-4 transition-all">
+            <div class="rounded-3 p-3 d-inline-flex bg-info-subtle text-info mb-3" style="width:52px; height:52px; align-items:center; justify-content:center;">
+              <i class="bi bi-file-earmark-medical fs-4"></i>
             </div>
-            <h5 class="fw-bold mb-2">Patient Records</h5>
-            <p class="text-muted small mb-0">Review past consultations, prescriptions, and medical treatment summaries.</p>
+            <h5 class="fw-bold text-dark mb-2">Electronic Records</h5>
+            <p class="text-muted small mb-0">Review past consultations, digital prescriptions, and clinical summaries.</p>
           </a>
         </div>
 
-        <div class="col-md-6 col-lg-3">
-          <a href="{% url 'patient_portal' %}" class="action-card">
-            <div class="action-icon bg-warning-subtle text-warning">
-              <i class="bi bi-eyedropper"></i>
+        <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="250">
+          <a href="{% url 'patient_portal' %}" class="card border h-100 p-4 text-decoration-none shadow-sm rounded-4 transition-all">
+            <div class="rounded-3 p-3 d-inline-flex bg-warning-subtle text-warning mb-3" style="width:52px; height:52px; align-items:center; justify-content:center;">
+              <i class="bi bi-eyedropper fs-4"></i>
             </div>
-            <h5 class="fw-bold mb-2">Diagnostic Reports</h5>
+            <h5 class="fw-bold text-dark mb-2">Diagnostic Reports</h5>
             <p class="text-muted small mb-0">Download verified laboratory pathology and radiology test results online.</p>
           </a>
         </div>
@@ -496,108 +142,323 @@
     </div>
   </section>
 
-  <!-- ── Clinical Departments & Specialties ─────────────────────────── -->
-  <section class="py-5" style="background: #f8fafc;">
+  <!-- ── 3. Home About Section ────────────────────────────────────── -->
+  <section id="home-about" class="home-about section">
     <div class="container">
-      
-      <div class="text-center mb-5">
-        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill font-semibold">Specialized Medicine</span>
-        <h2 class="fw-bold mt-2 text-dark">Centers of Clinical Excellence</h2>
-        <p class="text-muted max-w-2xl mx-auto">Providing advanced diagnostic technologies and specialized care across all medical disciplines.</p>
-      </div>
-
-      <div class="row g-4">
-        {% for d in departments|slice:":6" %}
-          <div class="col-md-4 col-sm-6">
-            <div class="specialty-card">
-              <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center bg-primary-subtle text-primary" style="width: 58px; height: 58px; font-size: 26px;">
-                <i class="bi bi-hospital"></i>
+      <div class="row align-items-center g-5">
+        
+        <div class="col-lg-6" data-aos="fade-right" data-aos-delay="100">
+          <div class="about-content">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill font-semibold mb-3">About MediSaaS</span>
+            <h2 class="section-heading">Pioneering Modern Healthcare with Digital Clinical Excellence</h2>
+            <p class="lead-text">
+              We connect accredited multi-specialty hospitals, experienced doctors, and patients in an integrated digital ecosystem.
+            </p>
+            <p>
+              With conflict-free appointment scheduling, electronic medical records, certified diagnostic laboratory reports, and role-based staff workflows, MediSaaS delivers seamless, patient-centric healthcare operations.
+            </p>
+            
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-number">{{ stats.hospitals_count }}</span>
+                <span class="stat-label">Active Hospitals</span>
               </div>
-              <h5 class="fw-bold text-dark mb-1">{{ d.name }}</h5>
-              <div class="text-muted small mb-2">{{ d.hospital.name }}</div>
-              <p class="text-muted small mb-3">Comprehensive diagnosis, specialized treatment, and dedicated clinical facilities.</p>
-              <a href="{% url 'doctors_directory' %}?department={{ d.id }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                View Specialists <i class="bi bi-arrow-right"></i>
-              </a>
+              <div class="stat-item">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Emergency Care</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">100%</span>
+                <span class="stat-label">Digital Prescriptions</span>
+              </div>
+            </div>
+
+            <div class="cta-section">
+              <a href="{% url 'book_appointment' %}" class="btn-primary">Book Consultation</a>
+              <a href="{% url 'services_view' %}" class="btn-secondary">Explore Specialties <i class="bi bi-arrow-right"></i></a>
             </div>
           </div>
-        {% empty %}
-          <div class="col-12 text-center text-muted">Specialties loaded dynamically from active hospitals.</div>
-        {% endfor %}
-      </div>
+        </div>
 
-      <div class="text-center mt-4">
-        <a href="{% url 'services_view' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
-          View All Departments & Services <i class="bi bi-arrow-right ms-1"></i>
-        </a>
-      </div>
+        <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
+          <div class="about-visual">
+            <div class="main-image">
+              <img src="{% static 'assets/img/health/facilities-9.webp' %}" alt="Clinical Excellence at MediSaaS" class="img-fluid">
+            </div>
+            <div class="floating-card">
+              <div class="card-content">
+                <div class="icon">
+                  <i class="bi bi-award text-primary fs-3"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-1">NABH &amp; ISO Accredited</h6>
+                  <small class="text-muted">Strict Clinical Quality Standards</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
+      </div>
     </div>
   </section>
 
-  <!-- ── Featured Medical Specialists ───────────────────────────────── -->
-  <section class="py-5 bg-white">
-    <div class="container">
-      
-      <div class="d-flex flex-wrap align-items-end justify-content-between mb-4">
-        <div>
-          <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill font-semibold">Certified Physicians</span>
-          <h2 class="fw-bold mt-2 text-dark">Consult Our Senior Specialists</h2>
-          <p class="text-muted mb-0">Book direct consultations with experienced doctors in our partner hospitals.</p>
+  <!-- ── 4. Quick Appointment Booking Form ────────────────────────── -->
+  <section id="appointment" class="appointmnet section bg-light">
+    <div class="container" data-aos="fade-up">
+      <div class="booking-wrapper">
+        <div class="booking-header text-center">
+          <h2>Fast Online Doctor Booking</h2>
+          <p>Schedule your clinical consultation with senior specialists across partner hospitals.</p>
         </div>
-        <a href="{% url 'doctors_directory' %}" class="btn btn-outline-primary rounded-pill px-3 py-2">
-          All Doctors <i class="bi bi-chevron-right"></i>
-        </a>
-      </div>
 
+        <div class="booking-steps">
+          <div class="step">
+            <div class="step-icon"><i class="bi bi-building"></i></div>
+            <div class="step-content">
+              <h4>1. Choose Hospital</h4>
+              <p>Select partner branch</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-icon"><i class="bi bi-person-badge"></i></div>
+            <div class="step-content">
+              <h4>2. Select Doctor</h4>
+              <p>Pick specialist &amp; slot</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-icon"><i class="bi bi-check2-circle"></i></div>
+            <div class="step-content">
+              <h4>3. Instant Sync</h4>
+              <p>Direct doctor queue sync</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="appointment-form">
+          <form action="{% url 'book_appointment' %}" method="post" class="php-email-form">
+            {% csrf_token %}
+            <div class="row g-3">
+              
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold text-muted">Select Hospital Facility</label>
+                <select name="hospital" id="landingHospitalSelect" class="form-select" required>
+                  {% for h in hospitals %}
+                    <option value="{{ h.id }}">{{ h.name }} ({{ h.city }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold text-muted">Choose Specialist Doctor</label>
+                <select name="doctor" id="landingDoctorSelect" class="form-select" required>
+                  {% for doc in doctors %}
+                    <option value="{{ doc.id }}" data-hospital="{{ doc.hospital.id }}">
+                      Dr. {{ doc.user.get_full_name }} &mdash; {{ doc.specialization }} ({{ doc.hospital.name }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold text-muted">Consultation Date</label>
+                <input type="date" name="appointment_date" class="form-control" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold text-muted">Preferred Time</label>
+                <input type="time" name="appointment_time" value="10:00" class="form-control" required />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">First Name</label>
+                <input type="text" name="first_name" placeholder="John" class="form-control" required />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Last Name</label>
+                <input type="text" name="last_name" placeholder="Doe" class="form-control" required />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Phone Number</label>
+                <input type="tel" name="phone" placeholder="+91 98200 12345" class="form-control" required />
+              </div>
+
+              <div class="col-md-8">
+                <label class="form-label small fw-semibold text-muted">Email (Optional)</label>
+                <input type="email" name="email" placeholder="patient@example.com" class="form-control" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Gender</label>
+                <select name="gender" class="form-select">
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-muted">Reason for Consultation</label>
+                <input type="text" name="reason" placeholder="e.g. Chest pain follow-up, Routine wellness check..." class="form-control" />
+              </div>
+
+              <div class="col-12 text-center mt-4">
+                <button type="submit" class="btn-book">
+                  <i class="bi bi-calendar2-check me-2"></i> Confirm &amp; Book Appointment
+                </button>
+              </div>
+
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5. Clinical Departments & Specialties ────────────────────── -->
+  <section id="departments" class="services section">
+    <div class="container section-title" data-aos="fade-up">
+      <h2>Centers of Clinical Excellence</h2>
+      <p>Providing advanced diagnostics and specialized care across leading medical disciplines.</p>
+    </div>
+
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
       <div class="row g-4">
-        {% for doc in doctors|slice:":4" %}
-          <div class="col-md-6 col-lg-3">
-            <div class="doctor-card">
-              <div class="doctor-avatar-box">
-                <div class="doctor-avatar">
-                  <i class="bi bi-person-fill"></i>
+        {% for d in departments|slice:":6" %}
+          <div class="col-lg-4 col-md-6">
+            <div class="service-item">
+              <div class="service-image">
+                {% if forloop.counter == 1 %}
+                  <img src="{% static 'assets/img/health/cardiology-1.webp' %}" alt="{{ d.name }}">
+                {% elif forloop.counter == 2 %}
+                  <img src="{% static 'assets/img/health/neurology-2.webp' %}" alt="{{ d.name }}">
+                {% elif forloop.counter == 3 %}
+                  <img src="{% static 'assets/img/health/pediatrics-3.webp' %}" alt="{{ d.name }}">
+                {% elif forloop.counter == 4 %}
+                  <img src="{% static 'assets/img/health/orthopedics-1.webp' %}" alt="{{ d.name }}">
+                {% elif forloop.counter == 5 %}
+                  <img src="{% static 'assets/img/health/surgery-2.webp' %}" alt="{{ d.name }}">
+                {% else %}
+                  <img src="{% static 'assets/img/health/laboratory-3.webp' %}" alt="{{ d.name }}">
+                {% endif %}
+                <div class="service-overlay">
+                  <i class="bi bi-heart-pulse"></i>
                 </div>
               </div>
-              <div class="p-3 text-center d-flex flex-column flex-grow-1">
-                <h5 class="fw-bold text-dark mb-1">Dr. {{ doc.user.get_full_name }}</h5>
-                <span class="badge bg-light text-primary border mb-2">{{ doc.specialization }}</span>
-                <div class="text-muted small mb-1">{{ doc.qualification }}</div>
-                <div class="text-muted small mb-3"><i class="bi bi-award text-warning me-1"></i>{{ doc.experience_years }}+ Years Experience</div>
-                
-                <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
-                  <div>
-                    <span class="text-muted small">Fee:</span>
-                    <strong class="text-dark">₹{{ doc.consultation_fee }}</strong>
+              <div class="service-content">
+                <h3>{{ d.name }}</h3>
+                <span class="badge bg-light text-primary border mb-2 d-inline-block">{{ d.hospital.name }}</span>
+                <p>
+                  {{ d.description|default:"Comprehensive diagnostics, outpatient consultation, and specialized treatment facilities." }}
+                </p>
+                <div class="service-features">
+                  <div class="feature-item">
+                    <i class="bi bi-check-circle text-primary me-2"></i> Certified Specialists
                   </div>
-                  <a href="{% url 'book_appointment' %}?doctor={{ doc.id }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background:#0284c7; border-color:#0284c7;">
+                  <div class="feature-item">
+                    <i class="bi bi-check-circle text-primary me-2"></i> Modern Diagnostic Labs
+                  </div>
+                </div>
+                <div class="mt-auto pt-2 border-top">
+                  <a href="{% url 'doctors_directory' %}?department={{ d.id }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    View Specialists <i class="bi bi-arrow-right ms-1"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12 text-center text-muted py-5">
+            Specialties and clinical departments loaded dynamically from active hospitals.
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center mt-5">
+        <a href="{% url 'services_view' %}" class="btn btn-primary rounded-pill px-4 py-2">
+          View All Clinical Specialties &amp; Departments <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 6. Featured Medical Specialists ──────────────────────────── -->
+  <section id="doctors" class="doctors section bg-light">
+    <div class="container section-title" data-aos="fade-up">
+      <h2>Consult Our Senior Specialists</h2>
+      <p>Direct consultations with experienced physicians, surgeons, and specialists.</p>
+    </div>
+
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
+      <div class="row g-4">
+        {% for doc in doctors|slice:":4" %}
+          <div class="col-lg-3 col-md-6">
+            <div class="doctor-card">
+              <div class="doctor-image">
+                {% if forloop.counter == 1 %}
+                  <img src="{% static 'assets/img/health/staff-1.webp' %}" alt="Dr. {{ doc.user.get_full_name }}">
+                {% elif forloop.counter == 2 %}
+                  <img src="{% static 'assets/img/health/staff-2.webp' %}" alt="Dr. {{ doc.user.get_full_name }}">
+                {% elif forloop.counter == 3 %}
+                  <img src="{% static 'assets/img/health/staff-3.webp' %}" alt="Dr. {{ doc.user.get_full_name }}">
+                {% else %}
+                  <img src="{% static 'assets/img/health/staff-4.webp' %}" alt="Dr. {{ doc.user.get_full_name }}">
+                {% endif %}
+                <div class="doctor-overlay">
+                  <div class="social-links">
+                    <a href="{% url 'book_appointment' %}?doctor={{ doc.id }}" title="Book Appointment"><i class="bi bi-calendar2-check"></i></a>
+                    <a href="tel:{{ doc.contact_number }}" title="Call Clinic"><i class="bi bi-telephone"></i></a>
+                  </div>
+                </div>
+              </div>
+              <div class="doctor-content">
+                <h4>Dr. {{ doc.user.get_full_name }}</h4>
+                <span class="specialty">{{ doc.specialization }}</span>
+                <p class="text-muted small mb-1">{{ doc.qualification }}</p>
+                <div class="small text-muted mb-3">
+                  <i class="bi bi-award text-warning me-1"></i> {{ doc.experience_years }}+ Years Experience
+                </div>
+                <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                  <span class="fw-bold text-dark">₹{{ doc.consultation_fee }}</span>
+                  <a href="{% url 'book_appointment' %}?doctor={{ doc.id }}" class="btn btn-sm btn-primary rounded-pill px-3">
                     Book
                   </a>
                 </div>
               </div>
             </div>
           </div>
+        {% empty %}
+          <div class="col-12 text-center text-muted py-4">No active doctors currently available.</div>
         {% endfor %}
       </div>
 
+      <div class="text-center mt-5">
+        <a href="{% url 'doctors_directory' %}" class="btn btn-outline-primary rounded-pill px-4 py-2">
+          Browse All Specialist Doctors <i class="bi bi-chevron-right ms-1"></i>
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- ── Patient Self-Service Lookup Banner ─────────────────────────── -->
-  <section class="py-5" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff;">
+  <!-- ── 7. Patient Self-Service Lookup Banner ────────────────────── -->
+  <section id="patient-lookup" class="py-5" style="background: linear-gradient(135deg, #175cdd 0%, #112344 100%); color: #ffffff;">
     <div class="container">
       <div class="row align-items-center g-4">
-        <div class="col-lg-6">
+        <div class="col-lg-6" data-aos="fade-right">
           <span class="badge bg-white text-primary px-3 py-1 rounded-pill fw-bold mb-2">Self-Service Portal</span>
           <h2 class="fw-bold text-white mb-2">Already a Registered Patient?</h2>
           <p class="text-white-50 mb-0">
-            Enter your Patient ID Code (e.g. <code>PAT-2026-0001</code>) or your registered mobile number to immediately view your upcoming appointments, prescriptions, and lab test reports.
+            Enter your Patient ID Code (e.g. <code>PAT-2026-0001</code>) or your registered mobile number to immediately view upcoming visits, electronic prescriptions, and verified lab reports.
           </p>
         </div>
-        <div class="col-lg-6">
+        <div class="col-lg-6" data-aos="fade-left">
           <form action="{% url 'patient_portal' %}" method="get" class="d-flex gap-2 bg-white p-2 rounded-pill shadow">
             <input type="text" name="q" placeholder="Enter Patient ID (PAT-2026-0001) or Mobile..." class="form-control border-0 rounded-pill px-3" required />
-            <button type="submit" class="btn btn-dark rounded-pill px-4 fw-bold">
+            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
               <i class="bi bi-search me-1"></i> Look Up
             </button>
           </form>
@@ -606,35 +467,28 @@
     </div>
   </section>
 
-  <!-- ── Enterprise Role Portals & Workspaces Gateway ────────────── -->
-  <section class="py-5 bg-light" id="admin-portals">
-    <div class="container">
-      
-      <div class="text-center mb-5">
-        <span class="badge bg-primary text-white px-3 py-2 rounded-pill font-semibold">Enterprise Role-Based Access Control</span>
-        <h2 class="fw-bold mt-2 text-dark">Dedicated Hospital Workspaces & Portals</h2>
-        <p class="text-muted max-w-2xl mx-auto">
-          Tailored clinical, operational, and governance workspaces with strictly enforced backend permissions and multi-tenant data isolation.
-        </p>
-      </div>
+  <!-- ── 8. Enterprise Role Portals & Workspaces Gateway ─────────── -->
+  <section id="admin-portals" class="py-5 bg-white">
+    <div class="container section-title" data-aos="fade-up">
+      <h2>Dedicated Hospital Workspaces &amp; Portals</h2>
+      <p>Tailored clinical, operational, and governance workspaces with strictly enforced backend permissions.</p>
+    </div>
 
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
       <div class="row g-4">
         
-        <!-- 1. Super Admin Portal -->
+        <!-- 1. Super Admin -->
         <div class="col-md-6 col-lg-4">
-          <div class="portal-launch-card">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm d-flex flex-column">
             <div class="d-flex align-items-center justify-content-between mb-3">
               <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-semibold">Platform Governance</span>
-              <div class="rounded-3 p-2 bg-danger-subtle text-danger">
-                <i class="bi bi-shield-lock fs-5"></i>
-              </div>
+              <div class="rounded-3 p-2 bg-danger-subtle text-danger"><i class="bi bi-shield-lock fs-5"></i></div>
             </div>
             <h5 class="fw-bold text-dark mb-1">Super Admin</h5>
-            <div class="text-muted small mb-2">Platform Control & Multi-Tenancy</div>
+            <div class="text-muted small mb-2">Multi-Tenancy &amp; Subscription Control</div>
             <p class="text-muted small mb-4 flex-grow-1">
               Oversees multi-hospital tenants, subscription billing plans, hospital interface templates, and global audit compliance.
             </p>
-
             <div class="mt-auto">
               <a href="{% url 'super_admin_login' %}" class="btn btn-outline-danger w-100 rounded-pill fw-bold">
                 <i class="bi bi-box-arrow-in-right me-1"></i> Super Admin Workspace
@@ -643,21 +497,18 @@
           </div>
         </div>
 
-        <!-- 2. Hospital Admin Portal -->
+        <!-- 2. Hospital Admin -->
         <div class="col-md-6 col-lg-4">
-          <div class="portal-launch-card">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm d-flex flex-column">
             <div class="d-flex align-items-center justify-content-between mb-3">
               <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold">Hospital Operations</span>
-              <div class="rounded-3 p-2 bg-primary-subtle text-primary">
-                <i class="bi bi-building-gear fs-5"></i>
-              </div>
+              <div class="rounded-3 p-2 bg-primary-subtle text-primary"><i class="bi bi-building-gear fs-5"></i></div>
             </div>
             <h5 class="fw-bold text-dark mb-1">Hospital Admin</h5>
-            <div class="text-muted small mb-2">Facility & Resource Administration</div>
+            <div class="text-muted small mb-2">Facility &amp; Resource Administration</div>
             <p class="text-muted small mb-4 flex-grow-1">
               Manages hospital profile, clinical departments, doctor rosters, staff accounts, doctor commission %, billing, and executive analytics.
             </p>
-
             <div class="mt-auto">
               <a href="{% url 'hospital_admin_login' %}" class="btn btn-outline-primary w-100 rounded-pill fw-bold">
                 <i class="bi bi-box-arrow-in-right me-1"></i> Hospital Admin Console
@@ -668,42 +519,36 @@
 
         <!-- 3. Doctor Portal -->
         <div class="col-md-6 col-lg-4">
-          <div class="portal-launch-card">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm d-flex flex-column">
             <div class="d-flex align-items-center justify-content-between mb-3">
               <span class="badge bg-info-subtle text-info px-3 py-1 rounded-pill fw-semibold">Clinical Workspace</span>
-              <div class="rounded-3 p-2 bg-info-subtle text-info">
-                <i class="bi bi-stethoscope fs-5"></i>
-              </div>
+              <div class="rounded-3 p-2 bg-info-subtle text-info"><i class="bi bi-stethoscope fs-5"></i></div>
             </div>
             <h5 class="fw-bold text-dark mb-1">Doctor Portal</h5>
-            <div class="text-muted small mb-2">Patient Consultations & Diagnostics</div>
+            <div class="text-muted small mb-2">Patient Consultations &amp; Diagnostics</div>
             <p class="text-muted small mb-4 flex-grow-1">
               Provides real-time appointment queues, clinical diagnoses, treatment notes, digital e-prescriptions, and diagnostic lab orders.
             </p>
-
             <div class="mt-auto">
-              <a href="{% url 'doctor_login' %}" class="btn btn-outline-info w-100 rounded-pill fw-bold text-dark">
+              <a href="{% url 'doctor_login' %}" class="btn btn-outline-info text-dark w-100 rounded-pill fw-bold">
                 <i class="bi bi-box-arrow-in-right me-1"></i> Doctor Workspace
               </a>
             </div>
           </div>
         </div>
 
-        <!-- 4. Hospital Staff / Receptionist -->
+        <!-- 4. Front Desk & Hospital Staff -->
         <div class="col-md-6 col-lg-6">
-          <div class="portal-launch-card">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm d-flex flex-column">
             <div class="d-flex align-items-center justify-content-between mb-3">
-              <span class="badge bg-warning-subtle text-warning px-3 py-1 rounded-pill fw-semibold">Front Desk & Operations</span>
-              <div class="rounded-3 p-2 bg-warning-subtle text-warning">
-                <i class="bi bi-person-badge fs-5"></i>
-              </div>
+              <span class="badge bg-warning-subtle text-warning px-3 py-1 rounded-pill fw-semibold">Front Desk &amp; Operations</span>
+              <div class="rounded-3 p-2 bg-warning-subtle text-warning"><i class="bi bi-person-badge fs-5"></i></div>
             </div>
-            <h5 class="fw-bold text-dark mb-1">Front Desk & Hospital Staff</h5>
-            <div class="text-muted small mb-2">Admissions, Scheduling & Cashier Desk</div>
+            <h5 class="fw-bold text-dark mb-1">Front Desk &amp; Hospital Staff</h5>
+            <div class="text-muted small mb-2">Admissions, Scheduling &amp; Cashier Desk</div>
             <p class="text-muted small mb-4 flex-grow-1">
               Streamlines OPD patient check-ins, appointment scheduling, front desk registrations, invoice cashier payments, and permitted duties.
             </p>
-
             <div class="mt-auto d-flex gap-2">
               <a href="{% url 'receptionist_login' %}" class="btn btn-outline-warning text-dark flex-grow-1 rounded-pill fw-bold">
                 Receptionist Login
@@ -717,19 +562,16 @@
 
         <!-- 5. Patient Portal -->
         <div class="col-md-6 col-lg-6">
-          <div class="portal-launch-card">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm d-flex flex-column">
             <div class="d-flex align-items-center justify-content-between mb-3">
               <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold">Patient Self-Service</span>
-              <div class="rounded-3 p-2 bg-success-subtle text-success">
-                <i class="bi bi-person-heart fs-5"></i>
-              </div>
+              <div class="rounded-3 p-2 bg-success-subtle text-success"><i class="bi bi-person-heart fs-5"></i></div>
             </div>
             <h5 class="fw-bold text-dark mb-1">Patient Health Portal</h5>
             <div class="text-muted small mb-2">Personal Electronic Health Records</div>
             <p class="text-muted small mb-4 flex-grow-1">
               Enables patients to review upcoming visits, view digital prescriptions, download verified lab reports, inspect billing receipts, and manage notifications.
             </p>
-
             <div class="mt-auto">
               <a href="{% url 'patient_login' %}" class="btn btn-outline-success w-100 rounded-pill fw-bold">
                 <i class="bi bi-box-arrow-in-right me-1"></i> Patient Portal Sign In
@@ -742,70 +584,278 @@
 
       <div class="text-center mt-5">
         <a href="{% url 'portals_gateway' %}" class="btn btn-light border px-4 py-2 rounded-pill small text-dark fw-semibold shadow-sm">
-          <i class="bi bi-grid-fill text-primary me-2"></i> Browse Enterprise Role Portal Directory & Access Gateway <i class="bi bi-arrow-right ms-1"></i>
+          <i class="bi bi-grid-fill text-primary me-2"></i> Browse Complete Role Directory &amp; Access Guide <i class="bi bi-arrow-right ms-1"></i>
         </a>
       </div>
-
     </div>
   </section>
 
-  <!-- ── Footer ─────────────────────────────────────────────────────── -->
-  <footer class="hospital-footer">
-    <div class="container">
-      <div class="row g-4 mb-5">
-        
-        <div class="col-lg-4">
-          <div class="brand-logo-text text-white mb-3">
-            <div class="brand-logo-icon">
-              <i class="bi bi-heart-pulse-fill"></i>
-            </div>
-            <div>MediSaaS Healthcare</div>
-          </div>
-          <p class="small text-slate-400">
-            A next-generation enterprise hospital management and patient healthcare platform delivering seamless clinical operations, conflict-free scheduling, and secure digital health records.
-          </p>
-          <div class="d-flex gap-2 mt-3">
-            <span class="badge bg-secondary-subtle text-white border border-secondary px-3 py-2">HIPAA Ready</span>
-            <span class="badge bg-secondary-subtle text-white border border-secondary px-3 py-2">ISO 27001</span>
-            <span class="badge bg-secondary-subtle text-white border border-secondary px-3 py-2">Multi-Tenant</span>
+  <!-- ── 9. Hospital Gallery Section ──────────────────────────────── -->
+  <section id="gallery" class="gallery section bg-light">
+    <div class="container section-title" data-aos="fade-up">
+      <h2>Hospital Facilities Gallery</h2>
+      <p>State-of-the-art diagnostic suites, surgical theatres, and comfortable inpatient wards.</p>
+    </div>
+
+    <div class="container-fluid" data-aos="fade-up" data-aos-delay="100">
+      <div class="row g-3">
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="gallery-item">
+            <a href="{% static 'assets/img/gallery/gallery-1.webp' %}" class="glightbox" data-gallery="images-gallery">
+              <img src="{% static 'assets/img/gallery/gallery-1.webp' %}" alt="MediSaaS Hospital Gallery 1" class="img-fluid w-100 rounded-3">
+            </a>
           </div>
         </div>
-
-        <div class="col-6 col-lg-2">
-          <h5>Patient Services</h5>
-          <a href="{% url 'book_appointment' %}" class="footer-link">Book Appointment</a>
-          <a href="{% url 'doctors_directory' %}" class="footer-link">Find Specialists</a>
-          <a href="{% url 'services_view' %}" class="footer-link">Clinical Departments</a>
-          <a href="{% url 'patient_portal' %}" class="footer-link">Patient Portal</a>
-          <a href="{% url 'patient_portal' %}" class="footer-link">Lab Test Reports</a>
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="gallery-item">
+            <a href="{% static 'assets/img/gallery/gallery-2.webp' %}" class="glightbox" data-gallery="images-gallery">
+              <img src="{% static 'assets/img/gallery/gallery-2.webp' %}" alt="MediSaaS Hospital Gallery 2" class="img-fluid w-100 rounded-3">
+            </a>
+          </div>
         </div>
-
-        <div class="col-6 col-lg-2">
-          <h5>Staff & Admins</h5>
-          <a href="{% url 'doctor_login' %}" class="footer-link">Doctor Portal</a>
-          <a href="{% url 'receptionist_login' %}" class="footer-link">Reception Desk</a>
-          <a href="{% url 'hospital_admin_login' %}" class="footer-link">Hospital Admin</a>
-          <a href="{% url 'super_admin_login' %}" class="footer-link">Super Admin</a>
-          <a href="/admin/" class="footer-link">Django Admin (DB)</a>
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="gallery-item">
+            <a href="{% static 'assets/img/gallery/gallery-3.webp' %}" class="glightbox" data-gallery="images-gallery">
+              <img src="{% static 'assets/img/gallery/gallery-3.webp' %}" alt="MediSaaS Hospital Gallery 3" class="img-fluid w-100 rounded-3">
+            </a>
+          </div>
         </div>
-
-        <div class="col-lg-4">
-          <h5>Emergency & Facilities</h5>
-          <p class="small mb-2"><i class="bi bi-geo-alt text-primary me-2"></i> Apollo Life Care: Plot 14, Health Park, Powai, Mumbai</p>
-          <p class="small mb-2"><i class="bi bi-telephone text-primary me-2"></i> Helpline: +91 22 2847 9000</p>
-          <p class="small mb-2"><i class="bi bi-envelope text-primary me-2"></i> Contact: care@medisaas.com</p>
-          <p class="small text-danger mb-0"><i class="bi bi-ambulance text-danger me-2"></i> 24/7 Ambulance: Dial 108</p>
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="gallery-item">
+            <a href="{% static 'assets/img/gallery/gallery-4.webp' %}" class="glightbox" data-gallery="images-gallery">
+              <img src="{% static 'assets/img/gallery/gallery-4.webp' %}" alt="MediSaaS Hospital Gallery 4" class="img-fluid w-100 rounded-3">
+            </a>
+          </div>
         </div>
-
-      </div>
-
-      <div class="pt-4 border-top border-secondary text-center small text-slate-500">
-        &copy; 2026 MediSaaS Healthcare System. All rights reserved. Built as a high-security SaaS platform.
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="gallery-item">
+            <a href="{% static 'assets/img/gallery/gallery-5.webp' %}" class="glightbox" data-gallery="images-gallery">
+              <img src="{% static 'assets/img/gallery/gallery-5.webp' %}" alt="MediSaaS Hospital Gallery 5" class="img-fluid w-100 rounded-3">
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="gallery-item">
+            <a href="{% static 'assets/img/gallery/gallery-6.webp' %}" class="glightbox" data-gallery="images-gallery">
+              <img src="{% static 'assets/img/gallery/gallery-6.webp' %}" alt="MediSaaS Hospital Gallery 6" class="img-fluid w-100 rounded-3">
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="gallery-item">
+            <a href="{% static 'assets/img/gallery/gallery-7.webp' %}" class="glightbox" data-gallery="images-gallery">
+              <img src="{% static 'assets/img/gallery/gallery-7.webp' %}" alt="MediSaaS Hospital Gallery 7" class="img-fluid w-100 rounded-3">
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="gallery-item">
+            <a href="{% static 'assets/img/gallery/gallery-8.webp' %}" class="glightbox" data-gallery="images-gallery">
+              <img src="{% static 'assets/img/gallery/gallery-8.webp' %}" alt="MediSaaS Hospital Gallery 8" class="img-fluid w-100 rounded-3">
+            </a>
+          </div>
+        </div>
       </div>
     </div>
-  </footer>
+  </section>
 
-  <!-- Bootstrap 5 JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+  <!-- ── 10. Patient Testimonials ─────────────────────────────────── -->
+  <section id="testimonials" class="testimonials section">
+    <div class="container section-title" data-aos="fade-up">
+      <h2>What Patients Say</h2>
+      <p>Read experiences from patients treated across our multi-hospital clinical network.</p>
+    </div>
+
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
+      <div class="row g-4">
+        
+        <div class="col-lg-4 col-md-6">
+          <div class="testimonial-item">
+            <div class="stars">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p>
+              "The online doctor booking was instantaneous. I walked in, consulted Dr. Ramesh Gupta on time, and my prescriptions were immediately available on my phone!"
+            </p>
+            <div class="testimonial-footer">
+              <div class="testimonial-author">
+                <img src="{% static 'assets/img/person/person-m-12.webp' %}" alt="Anil Kapoor">
+                <div>
+                  <h5>Anil Kapoor</h5>
+                  <span>Cardiology Patient</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="testimonial-item">
+            <div class="stars">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p>
+              "Being able to look up my blood test and radiology results from home through the patient self-service portal without standing in hospital queues saved me hours."
+            </p>
+            <div class="testimonial-footer">
+              <div class="testimonial-author">
+                <img src="{% static 'assets/img/person/person-f-11.webp' %}" alt="Priya Sharma">
+                <div>
+                  <h5>Priya Sharma</h5>
+                  <span>Diagnostics &amp; Lab</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="testimonial-item">
+            <div class="stars">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p>
+              "Outstanding care from emergency admission through discharge. Doctors and nursing staff coordinate seamlessly using MediSaaS real-time queues."
+            </p>
+            <div class="testimonial-footer">
+              <div class="testimonial-author">
+                <img src="{% static 'assets/img/person/person-f-5.webp' %}" alt="Sunita Verma">
+                <div>
+                  <h5>Sunita Verma</h5>
+                  <span>Outpatient Care</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 11. Frequently Asked Questions ───────────────────────────── -->
+  <section id="faq" class="faq section bg-light">
+    <div class="container section-title" data-aos="fade-up">
+      <h2>Frequently Asked Questions</h2>
+      <p>Everything you need to know about booking, patient records, and medical care.</p>
+    </div>
+
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+          <div class="faq-item faq-active py-3">
+            <div class="faq-header d-flex align-items-center justify-content-between cursor-pointer">
+              <h4 class="mb-0 fs-5 fw-semibold">How do I book an online appointment with a specialist?</h4>
+              <div class="faq-toggle"><i class="bi bi-dash fs-4"></i></div>
+            </div>
+            <div class="faq-content mt-2">
+              <p class="text-muted mb-0">
+                Simply select your preferred hospital and specialist doctor from our directory, pick an available date and time slot, and enter your basic contact details. Your appointment is instantly reserved and synced to the doctor's queue.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item py-3">
+            <div class="faq-header d-flex align-items-center justify-content-between cursor-pointer">
+              <h4 class="mb-0 fs-5 fw-semibold">How do I view my prescriptions and lab test results?</h4>
+              <div class="faq-toggle"><i class="bi bi-plus fs-4"></i></div>
+            </div>
+            <div class="faq-content mt-2">
+              <p class="text-muted mb-0">
+                Navigate to the Patient Portal link and enter your unique Patient ID Code (e.g. <code>PAT-2026-0001</code>) or your registered mobile number to see all upcoming appointments, treatment records, digital prescriptions, and verified lab test reports.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item py-3">
+            <div class="faq-header d-flex align-items-center justify-content-between cursor-pointer">
+              <h4 class="mb-0 fs-5 fw-semibold">Can doctors manage overlapping appointments?</h4>
+              <div class="faq-toggle"><i class="bi bi-plus fs-4"></i></div>
+            </div>
+            <div class="faq-content mt-2">
+              <p class="text-muted mb-0">
+                MediSaaS enforces strict conflict-prevention algorithms. No overlapping appointments can ever be scheduled for the same doctor, ensuring predictable wait times and dedicated consultation slots.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item py-3">
+            <div class="faq-header d-flex align-items-center justify-content-between cursor-pointer">
+              <h4 class="mb-0 fs-5 fw-semibold">What should I do in case of a medical trauma or emergency?</h4>
+              <div class="faq-toggle"><i class="bi bi-plus fs-4"></i></div>
+            </div>
+            <div class="faq-content mt-2">
+              <p class="text-muted mb-0">
+                In urgent trauma or life-threatening medical emergencies, dial our 24/7 Hotline directly at <strong>+91 22 2847 9000</strong> or call Ambulance services at <strong>108</strong>. Emergency triage teams are available 24/7 across all partner facilities.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const hospSelect = document.getElementById("landingHospitalSelect");
+  const docSelect = document.getElementById("landingDoctorSelect");
+
+  if (!hospSelect || !docSelect) return;
+
+  function filterDoctors() {
+    const selectedHosp = hospSelect.value;
+    const currentDoc = docSelect.value;
+
+    for (let opt of docSelect.options) {
+      if (!opt.value) continue;
+      const docHosp = opt.getAttribute("data-hospital");
+      if (!selectedHosp || docHosp === selectedHosp) {
+        opt.style.display = "";
+        opt.disabled = false;
+      } else {
+        opt.style.display = "none";
+        opt.disabled = true;
+        if (opt.value === currentDoc) {
+          docSelect.value = "";
+        }
+      }
+    }
+
+    const activeDocOption = docSelect.options[docSelect.selectedIndex];
+    if (!activeDocOption || activeDocOption.disabled || !activeDocOption.value) {
+      for (let opt of docSelect.options) {
+        if (opt.value && !opt.disabled) {
+          docSelect.value = opt.value;
+          break;
+        }
+      }
+    }
+  }
+
+  function syncHospitalFromDoctor() {
+    const selectedOption = docSelect.options[docSelect.selectedIndex];
+    if (selectedOption && selectedOption.getAttribute("data-hospital")) {
+      const docHosp = selectedOption.getAttribute("data-hospital");
+      if (hospSelect.value !== docHosp) {
+        hospSelect.value = docHosp;
+      }
+    }
+  }
+
+  hospSelect.addEventListener("change", filterDoctors);
+  docSelect.addEventListener("change", syncHospitalFromDoctor);
+
+  if (docSelect.value) {
+    syncHospitalFromDoctor();
+    filterDoctors();
+  } else if (hospSelect.value) {
+    filterDoctors();
+  }
+});
+</script>
+{% endblock %}

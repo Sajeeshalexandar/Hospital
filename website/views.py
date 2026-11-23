@@ -77,8 +77,20 @@ def book_appointment(request):
                 "hospitals": hospitals, "departments": departments, "doctors": doctors,
             })
 
-        hospital = get_object_or_404(Hospital, pk=hospital_id)
-        doctor = get_object_or_404(DoctorProfile, pk=doctor_id, hospital=hospital)
+        doctor = DoctorProfile.objects.filter(pk=doctor_id, is_active=True).select_related("user", "hospital", "department").first()
+        if not doctor:
+            messages.error(request, "Selected specialist doctor could not be found or is inactive. Please choose an active physician.")
+            return render(request, "website/book_appointment.html", {
+                "hospitals": hospitals, "departments": departments, "doctors": doctors,
+            })
+
+        hospital = Hospital.objects.filter(pk=hospital_id, status=Hospital.Status.ACTIVE).first()
+        if not hospital:
+            hospital = doctor.hospital
+        elif hospital.id != doctor.hospital_id:
+            # Sync hospital to doctor's actual facility so booking succeeds seamlessly
+            hospital = doctor.hospital
+
         department = doctor.department
 
         # Parse date and time into start_at and end_at (default 30 min duration)
@@ -126,16 +138,25 @@ def book_appointment(request):
                 count = PatientProfile.objects.filter(hospital=hospital).count() + 1
                 patient_code = f"{prefix}{count:04d}"
 
-                # Assign or create user
-                synthetic_email = email if email else f"{phone}@patient.local"
-                user, _ = User.objects.get_or_create(
-                    username=f"pat_{phone}",
-                    defaults={
-                        "email": synthetic_email,
-                        "first_name": first_name,
-                        "last_name": last_name,
-                    },
-                )
+                # Assign or find existing user safely
+                user = User.objects.filter(username=f"pat_{phone}").first()
+                if not user and email:
+                    user = User.objects.filter(email__iexact=email).first()
+
+                if not user:
+                    synthetic_email = email if email else f"{phone}@patient.local"
+                    if User.objects.filter(email__iexact=synthetic_email).exists():
+                        synthetic_email = f"pat_{phone}_{timezone.now().strftime('%y%m%d%H%M%S')}@patient.local"
+                    username_candidate = f"pat_{phone}"
+                    if User.objects.filter(username=username_candidate).exists():
+                        username_candidate = f"pat_{phone}_{timezone.now().strftime('%y%m%d%H%M%S')}"
+
+                    user = User.objects.create_user(
+                        username=username_candidate,
+                        email=synthetic_email,
+                        first_name=first_name,
+                        last_name=last_name,
+                    )
 
                 patient = PatientProfile.objects.create(
                     hospital=hospital,

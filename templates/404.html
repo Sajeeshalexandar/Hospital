@@ -1,0 +1,41 @@
+{% extends "website/base_website.html" %}
+{% load static %}
+
+{% block title %}404 &mdash; Page Not Found | MediSaaS Healthcare{% endblock %}
+
+{% block content %}
+  <div class="page-title" data-aos="fade">
+    <div class="heading">
+      <div class="container text-center">
+        <h1>404 &mdash; Page Not Found</h1>
+        <p class="mb-0">The requested resource or page was not found on this server.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="py-5 bg-light text-center">
+    <div class="container py-5" data-aos="fade-up">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm rounded-4 p-5 bg-white">
+            <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center bg-danger-subtle text-danger" style="width: 80px; height: 80px; font-size: 38px;">
+              <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <h2 class="fw-bold mb-3">Page Not Found</h2>
+            <p class="text-muted mb-4">
+              The page or clinical resource you were looking for doesn't exist, has been moved, or an invalid selection was submitted.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+              <a href="{% url 'landing' %}" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                <i class="bi bi-house me-1"></i> Return Home
+              </a>
+              <a href="{% url 'book_appointment' %}" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+                <i class="bi bi-calendar2-check me-1"></i> Book Appointment
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

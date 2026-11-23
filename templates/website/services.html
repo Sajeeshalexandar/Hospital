@@ -1,96 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clinical Specialties & Departments — MediSaaS</title>
+{% extends "website/base_website.html" %}
+{% load static %}
 
-  <!-- Google Fonts & Bootstrap 5 CSS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+{% block title %}Clinical Specialties &amp; Departments &mdash; MediSaaS Healthcare{% endblock %}
+{% block meta_description %}Explore accredited clinical departments and medical specialties across partner hospitals with experienced doctors and specialized facilities.{% endblock %}
 
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-      color: #1e293b;
-    }
-    .service-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 20px;
-      padding: 32px;
-      transition: all 0.2s ease;
-      height: 100%;
-    }
-    .service-card:hover {
-      box-shadow: 0 16px 32px rgba(0,0,0,0.06);
-      transform: translateY(-3px);
-      border-color: #bae6fd;
-    }
-  </style>
-</head>
-<body>
+{% block content %}
 
-  <!-- Top Simple Nav -->
-  <header class="bg-white border-bottom py-3">
-    <div class="container d-flex align-items-center justify-content-between">
-      <a href="{% url 'landing' %}" class="d-flex align-items-center gap-2 text-decoration-none text-dark fw-bold fs-5">
-        <i class="bi bi-heart-pulse-fill text-primary fs-3"></i>
-        <span>MediSaaS Clinical Specialties</span>
-      </a>
-      <div class="d-flex gap-2">
-        <a href="{% url 'book_appointment' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-          <i class="bi bi-calendar-plus me-1"></i> Book Appointment
-        </a>
-        <a href="{% url 'landing' %}" class="btn btn-light btn-sm rounded-pill px-3 border">
-          <i class="bi bi-house me-1"></i> Home
-        </a>
+  <!-- ── Page Title & Breadcrumbs ─────────────────────────────────── -->
+  <div class="page-title" data-aos="fade">
+    <div class="heading">
+      <div class="container">
+        <div class="row d-flex justify-content-center text-center">
+          <div class="col-lg-8">
+            <h1>Clinical Specialties &amp; Departments</h1>
+            <p class="mb-0">Explore certified medical centers of excellence equipped with advanced diagnostics, surgical suites, and 24/7 emergency care.</p>
+          </div>
+        </div>
       </div>
     </div>
-  </header>
+    <nav class="breadcrumbs">
+      <div class="container">
+        <ol>
+          <li><a href="{% url 'landing' %}">Home</a></li>
+          <li class="current">Clinical Specialties</li>
+        </ol>
+      </div>
+    </nav>
+  </div>
 
-  <main class="py-5">
+  <!-- ── Specialties & Departments Section ────────────────────────── -->
+  <section id="services" class="services section">
     <div class="container">
       
-      <div class="text-center mb-5">
-        <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold">Multi-Disciplinary Care</span>
-        <h2 class="fw-bold mt-2">Specialized Medical Services</h2>
-        <p class="text-muted max-w-lg mx-auto">
-          Explore our certified healthcare institutes equipped with advanced clinical diagnostic equipment, surgical suites, and round-the-clock emergency care.
-        </p>
-      </div>
-
       <div class="row g-4">
         {% for d in departments %}
-          <div class="col-md-6 col-lg-4">
-            <div class="service-card d-flex flex-column">
-              <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-size: 24px;">
-                <i class="bi bi-heart-pulse"></i>
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="service-item">
+              <div class="service-image">
+                {% if forloop.counter|divisibleby:6 %}
+                  <img src="{% static 'assets/img/health/laboratory-3.webp' %}" alt="{{ d.name }}">
+                {% elif forloop.counter|divisibleby:5 %}
+                  <img src="{% static 'assets/img/health/surgery-2.webp' %}" alt="{{ d.name }}">
+                {% elif forloop.counter|divisibleby:4 %}
+                  <img src="{% static 'assets/img/health/orthopedics-1.webp' %}" alt="{{ d.name }}">
+                {% elif forloop.counter|divisibleby:3 %}
+                  <img src="{% static 'assets/img/health/pediatrics-3.webp' %}" alt="{{ d.name }}">
+                {% elif forloop.counter|divisibleby:2 %}
+                  <img src="{% static 'assets/img/health/neurology-2.webp' %}" alt="{{ d.name }}">
+                {% else %}
+                  <img src="{% static 'assets/img/health/cardiology-1.webp' %}" alt="{{ d.name }}">
+                {% endif %}
+                <div class="service-overlay">
+                  <i class="bi bi-heart-pulse"></i>
+                </div>
               </div>
-              <h5 class="fw-bold text-dark mb-1">{{ d.name }}</h5>
-              <div class="text-muted small mb-3"><i class="bi bi-building me-1"></i>{{ d.hospital.name }}</div>
-              <p class="text-muted small mb-4 flex-grow-1">
-                {{ d.description|default:"Comprehensive diagnosis, state-of-the-art outpatient consultation, pre-operative screening, and personalized medical follow-up." }}
-              </p>
-              <div class="mt-auto">
-                <a href="{% url 'doctors_directory' %}?department={{ d.id }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 w-100">
-                  Find {{ d.name }} Specialists <i class="bi bi-arrow-right ms-1"></i>
-                </a>
+              <div class="service-content">
+                <h3>{{ d.name }}</h3>
+                <span class="badge bg-light text-primary border mb-2 d-inline-block">
+                  <i class="bi bi-building me-1"></i> {{ d.hospital.name }}
+                </span>
+                <p>
+                  {{ d.description|default:"Comprehensive diagnosis, state-of-the-art outpatient consultation, pre-operative screening, and personalized medical follow-up." }}
+                </p>
+                <div class="service-features mb-3">
+                  <div class="feature-item">
+                    <i class="bi bi-check-circle text-primary me-2"></i> Dedicated Care Team
+                  </div>
+                  <div class="feature-item">
+                    <i class="bi bi-check-circle text-primary me-2"></i> Modern Diagnostic Labs
+                  </div>
+                </div>
+                <div class="mt-auto pt-3 border-top">
+                  <a href="{% url 'doctors_directory' %}?department={{ d.id }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 w-100">
+                    Find {{ d.name }} Specialists <i class="bi bi-arrow-right ms-1"></i>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         {% empty %}
-          <div class="col-12 text-center text-muted py-5">No departments found.</div>
+          <div class="col-12 text-center text-muted py-5">
+            <h5>No active clinical departments found.</h5>
+            <p class="small">Departments are automatically loaded from active registered hospitals.</p>
+          </div>
         {% endfor %}
       </div>
 
     </div>
-  </main>
+  </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+{% endblock %}

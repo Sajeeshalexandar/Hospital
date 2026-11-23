@@ -81,6 +81,11 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw 'Data import failed. The export remains in .local-data-transfer for a controlled retry.'
     }
+
+    & $python manage.py reset_sequences
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Database sequences reset failed. Verify PostgreSQL sequence permissions.'
+    }
     $importSucceeded = $true
 }
 finally {

@@ -1,263 +1,226 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Role Portals & Directory — MediSaaS</title>
+{% extends "website/base_website.html" %}
+{% load static %}
 
-  <!-- Google Fonts & Bootstrap 5 CSS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+{% block title %}Enterprise Role Portals &amp; Directory &mdash; MediSaaS Healthcare{% endblock %}
+{% block meta_description %}Direct access gateway to MediSaaS dedicated role workspaces: Doctor Clinical Portal, Receptionist Desk, Hospital Admin, Super Admin, and Patient Health Portal.{% endblock %}
 
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-    }
-    .portal-panel-card {
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
-      padding: 30px 24px;
-      transition: all 0.25s ease;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-    .portal-panel-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-      border-color: rgba(56, 189, 248, 0.4);
-    }
-    .feature-bullet {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 13px;
-      color: #94a3b8;
-      margin-bottom: 8px;
-    }
-    .feature-bullet i {
-      color: #38bdf8;
-      margin-top: 3px;
-    }
-  </style>
-</head>
-<body class="py-5">
+{% block content %}
 
-  <div class="container">
-    
-    <!-- Top Header -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5 border-bottom pb-4 border-secondary">
-      <div class="d-flex align-items-center gap-3">
-        <a href="{% url 'landing' %}" class="d-flex align-items-center justify-content-center bg-primary text-white rounded-3" style="width: 48px; height: 48px; font-size: 24px; text-decoration: none;">
-          <i class="bi bi-heart-pulse-fill"></i>
-        </a>
-        <div>
-          <h3 class="fw-bold mb-0 text-white">MediSaaS Enterprise Role Directory</h3>
-          <span class="text-slate-400 small">Select your designated medical or operational portal to sign in securely</span>
-        </div>
-      </div>
-      <div>
-        <a href="{% url 'landing' %}" class="btn btn-outline-light rounded-pill px-4 btn-sm">
-          <i class="bi bi-arrow-left me-1"></i> Public Website
-        </a>
-      </div>
-    </div>
-
-    <!-- Security & Compliance Standards Banner -->
-    <div class="card border-0 rounded-4 p-4 mb-5" style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255,255,255,0.12) !important;">
-      <h5 class="fw-bold text-white mb-3"><i class="bi bi-shield-check text-success me-2"></i>Enterprise Security & Tenant Isolation Standards</h5>
-      <div class="row g-3 small text-slate-300">
-        <div class="col-md-4">
-          <div class="d-flex align-items-start gap-2">
-            <i class="bi bi-check-circle text-primary mt-1"></i>
-            <div><strong>Multi-Tenant Isolation:</strong> Data querysets are strictly partitioned per hospital facility with zero cross-tenant leakage.</div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="d-flex align-items-start gap-2">
-            <i class="bi bi-check-circle text-primary mt-1"></i>
-            <div><strong>Clinical Data Privacy:</strong> Patient records and electronic health data are strictly restricted to authenticated and authorized personnel.</div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="d-flex align-items-start gap-2">
-            <i class="bi bi-check-circle text-primary mt-1"></i>
-            <div><strong>Backend Role Enforcement:</strong> Access permissions and actions are validated server-side on every request and form submission.</div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="d-flex align-items-start gap-2">
-            <i class="bi bi-check-circle text-primary mt-1"></i>
-            <div><strong>Conflict-Free Scheduling:</strong> Automated scheduling rules prevent double-booking or doctor availability clashes in real time.</div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="d-flex align-items-start gap-2">
-            <i class="bi bi-check-circle text-primary mt-1"></i>
-            <div><strong>Server-Side Verification:</strong> Financial billing and diagnostic lab workflows are computed and verified purely on the server.</div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="d-flex align-items-start gap-2">
-            <i class="bi bi-check-circle text-primary mt-1"></i>
-            <div><strong>Immutable Audit Trail:</strong> All administrative updates and security events are committed to a tamper-resistant system log.</div>
+  <!-- ── Page Title & Breadcrumbs ─────────────────────────────────── -->
+  <div class="page-title" data-aos="fade">
+    <div class="heading">
+      <div class="container">
+        <div class="row d-flex justify-content-center text-center">
+          <div class="col-lg-8">
+            <h1>Enterprise Role Portals Directory</h1>
+            <p class="mb-0">Secure login gateway for medical staff, hospital administrators, governance teams, and patients.</p>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Role Portals Grid -->
-    <div class="row g-4 mb-5">
-      
-      <!-- 1. Super Admin -->
-      <div class="col-md-6 col-lg-4">
-        <div class="portal-panel-card">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-semibold">Super Admin Access</span>
-            <i class="bi bi-shield-lock fs-4 text-danger"></i>
-          </div>
-          <h4 class="fw-bold text-white mb-2">Super Admin</h4>
-          <p class="text-slate-400 small mb-3">
-            Multi-tenant SaaS governance, platform analytics, subscription pricing plans, and system compliance.
-          </p>
-
-          <div class="mb-4 flex-grow-1">
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Multi-hospital onboarding & provisioning</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Subscription plan lifecycle management</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Global health & MRR analytics telemetry</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> System-wide immutable audit trail inspection</div>
-          </div>
-
-          <div class="mt-auto">
-            <a href="{% url 'super_admin_login' %}" class="btn btn-danger w-100 rounded-pill fw-bold">
-              <i class="bi bi-box-arrow-in-right me-1"></i> Super Admin Portal
-            </a>
-          </div>
-        </div>
+    <nav class="breadcrumbs">
+      <div class="container">
+        <ol>
+          <li><a href="{% url 'landing' %}">Home</a></li>
+          <li class="current">Role Portals Gateway</li>
+        </ol>
       </div>
-
-      <!-- 2. Hospital Admin -->
-      <div class="col-md-6 col-lg-4">
-        <div class="portal-panel-card">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold">Hospital Admin Access</span>
-            <i class="bi bi-building-gear fs-4 text-primary"></i>
-          </div>
-          <h4 class="fw-bold text-white mb-2">Hospital Admin</h4>
-          <p class="text-slate-400 small mb-3">
-            Comprehensive hospital operations, doctor rosters, clinical departments, billing oversight, and staff management.
-          </p>
-
-          <div class="mb-4 flex-grow-1">
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Clinical department & specialty configuration</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Doctor rosters, fees & commission structure</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Hospital-wide billing invoices & revenue KPIs</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Operational assessment & staff accounts</div>
-          </div>
-
-          <div class="mt-auto">
-            <a href="{% url 'hospital_admin_login' %}" class="btn btn-primary w-100 rounded-pill fw-bold">
-              <i class="bi bi-box-arrow-in-right me-1"></i> Hospital Admin Portal
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Doctor -->
-      <div class="col-md-6 col-lg-4">
-        <div class="portal-panel-card">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="badge bg-info-subtle text-info px-3 py-1 rounded-pill fw-semibold">Doctor Access</span>
-            <i class="bi bi-stethoscope fs-4 text-info"></i>
-          </div>
-          <h4 class="fw-bold text-white mb-2">Doctor Portal</h4>
-          <p class="text-slate-400 small mb-3">
-            Dedicated clinical workspace for outpatient queues, diagnoses, e-prescriptions, and diagnostic lab test orders.
-          </p>
-
-          <div class="mb-4 flex-grow-1">
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Outpatient queue & appointment management</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Electronic clinical notes & symptoms record</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Digital prescription authoring with dosage & routes</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Pathology & diagnostic lab test ordering</div>
-          </div>
-
-          <div class="mt-auto">
-            <a href="{% url 'doctor_login' %}" class="btn btn-info w-100 rounded-pill fw-bold text-dark">
-              <i class="bi bi-box-arrow-in-right me-1"></i> Doctor Portal
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Hospital Staff / Receptionist -->
-      <div class="col-md-6 col-lg-6">
-        <div class="portal-panel-card">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="badge bg-warning-subtle text-warning px-3 py-1 rounded-pill fw-semibold">Front Desk & Staff</span>
-            <i class="bi bi-person-badge fs-4 text-warning"></i>
-          </div>
-          <h4 class="fw-bold text-white mb-2">Hospital Staff & Receptionist Desk</h4>
-          <p class="text-slate-400 small mb-3">
-            Front office operations, OPD admissions, appointment scheduling, and cashier billing collection.
-          </p>
-
-          <div class="mb-4 flex-grow-1">
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Patient registrations & demographic records</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Doctor scheduling with conflict prevention</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Cashier billing, receipt generation & payment recording</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Daily outpatient queue check-ins & status tracking</div>
-          </div>
-
-          <div class="mt-auto d-flex gap-2">
-            <a href="{% url 'receptionist_login' %}" class="btn btn-warning flex-grow-1 rounded-pill fw-bold text-dark">
-              <i class="bi bi-box-arrow-in-right me-1"></i> Receptionist Login
-            </a>
-            <a href="{% url 'staff_login' %}" class="btn btn-outline-warning text-white flex-grow-1 rounded-pill fw-bold">
-              <i class="bi bi-box-arrow-in-right me-1"></i> Staff Login
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. Patient -->
-      <div class="col-md-6 col-lg-6">
-        <div class="portal-panel-card">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold">Patient Access</span>
-            <i class="bi bi-person-heart fs-4 text-success"></i>
-          </div>
-          <h4 class="fw-bold text-white mb-2">Patient Healthcare Portal</h4>
-          <p class="text-slate-400 small mb-3">
-            Personal electronic health records, consultation history, digital prescriptions, lab test reports, and billing receipts.
-          </p>
-
-          <div class="mb-4 flex-grow-1">
-            <div class="feature-bullet"><i class="bi bi-check2"></i> View upcoming & past doctor appointments</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Access active digital prescriptions & medications</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Review diagnostic lab reports & test orders</div>
-            <div class="feature-bullet"><i class="bi bi-check2"></i> Direct online booking & automated notifications</div>
-          </div>
-
-          <div class="mt-auto">
-            <a href="{% url 'patient_login' %}" class="btn btn-success w-100 rounded-pill fw-bold">
-              <i class="bi bi-box-arrow-in-right me-1"></i> Patient Portal Login
-            </a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
+    </nav>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+  <!-- ── Portals Directory Section ────────────────────────────────── -->
+  <section class="py-5 bg-light">
+    <div class="container" data-aos="fade-up">
+      
+      <!-- Security & Multi-Tenant Isolation Banner -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white">
+        <h5 class="fw-bold text-dark mb-3">
+          <i class="bi bi-shield-check text-success me-2"></i> Enterprise Security &amp; Tenant Isolation Standards
+        </h5>
+        <div class="row g-3 small text-muted">
+          <div class="col-md-4">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+              <div><strong>Multi-Tenant Isolation:</strong> Data querysets are strictly scoped per hospital facility with zero cross-tenant leakage.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+              <div><strong>Clinical Data Privacy:</strong> Patient records and health data are restricted to authenticated, authorized medical personnel.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+              <div><strong>Backend Role Enforcement:</strong> Access permissions and actions are verified server-side on every request and form.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+              <div><strong>Conflict-Free Scheduling:</strong> Automated scheduling algorithms prevent double-booking or slot availability clashes in real time.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+              <div><strong>Server-Side Verification:</strong> Billing charges, commissions, and diagnostic lab workflows are computed purely on the server.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+              <div><strong>Immutable Audit Trail:</strong> All administrative updates and security events are recorded to a tamper-resistant system log.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Role Portals Grid -->
+      <div class="row g-4 mb-4">
+        
+        <!-- 1. Super Admin -->
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm bg-white d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-semibold">Super Admin Access</span>
+              <div class="rounded-3 p-2 bg-danger-subtle text-danger"><i class="bi bi-shield-lock fs-5"></i></div>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Super Admin</h4>
+            <p class="text-muted small mb-3">
+              Multi-tenant SaaS governance, platform analytics, subscription pricing plans, and system compliance.
+            </p>
+
+            <div class="mb-4 flex-grow-1 small text-muted">
+              <div class="mb-2"><i class="bi bi-check2 text-danger me-2"></i> Multi-hospital onboarding &amp; provisioning</div>
+              <div class="mb-2"><i class="bi bi-check2 text-danger me-2"></i> Subscription plan lifecycle management</div>
+              <div class="mb-2"><i class="bi bi-check2 text-danger me-2"></i> Global health &amp; MRR analytics telemetry</div>
+              <div class="mb-2"><i class="bi bi-check2 text-danger me-2"></i> System-wide immutable audit trail inspection</div>
+            </div>
+
+            <div class="mt-auto">
+              <a href="{% url 'super_admin_login' %}" class="btn btn-danger w-100 rounded-pill fw-bold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Super Admin Portal
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Hospital Admin -->
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="150">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm bg-white d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold">Hospital Admin Access</span>
+              <div class="rounded-3 p-2 bg-primary-subtle text-primary"><i class="bi bi-building-gear fs-5"></i></div>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Hospital Admin</h4>
+            <p class="text-muted small mb-3">
+              Comprehensive hospital operations, doctor rosters, clinical departments, billing oversight, and staff management.
+            </p>
+
+            <div class="mb-4 flex-grow-1 small text-muted">
+              <div class="mb-2"><i class="bi bi-check2 text-primary me-2"></i> Clinical department &amp; specialty configuration</div>
+              <div class="mb-2"><i class="bi bi-check2 text-primary me-2"></i> Doctor rosters, fees &amp; commission structure</div>
+              <div class="mb-2"><i class="bi bi-check2 text-primary me-2"></i> Hospital-wide billing invoices &amp; revenue KPIs</div>
+              <div class="mb-2"><i class="bi bi-check2 text-primary me-2"></i> Operational assessment &amp; staff accounts</div>
+            </div>
+
+            <div class="mt-auto">
+              <a href="{% url 'hospital_admin_login' %}" class="btn btn-primary w-100 rounded-pill fw-bold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Hospital Admin Portal
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Doctor -->
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm bg-white d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge bg-info-subtle text-info px-3 py-1 rounded-pill fw-semibold">Doctor Access</span>
+              <div class="rounded-3 p-2 bg-info-subtle text-info"><i class="bi bi-stethoscope fs-5"></i></div>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Doctor Portal</h4>
+            <p class="text-muted small mb-3">
+              Dedicated clinical workspace for outpatient queues, diagnoses, e-prescriptions, and diagnostic lab test orders.
+            </p>
+
+            <div class="mb-4 flex-grow-1 small text-muted">
+              <div class="mb-2"><i class="bi bi-check2 text-info me-2"></i> Outpatient queue &amp; appointment management</div>
+              <div class="mb-2"><i class="bi bi-check2 text-info me-2"></i> Electronic clinical notes &amp; symptoms record</div>
+              <div class="mb-2"><i class="bi bi-check2 text-info me-2"></i> Digital prescription authoring with dosage &amp; routes</div>
+              <div class="mb-2"><i class="bi bi-check2 text-info me-2"></i> Pathology &amp; diagnostic lab test ordering</div>
+            </div>
+
+            <div class="mt-auto">
+              <a href="{% url 'doctor_login' %}" class="btn btn-info text-dark w-100 rounded-pill fw-bold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Doctor Portal
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Hospital Staff / Receptionist -->
+        <div class="col-md-6 col-lg-6" data-aos="fade-up" data-aos-delay="250">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm bg-white d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge bg-warning-subtle text-warning px-3 py-1 rounded-pill fw-semibold">Receptionist &amp; Staff Desk</span>
+              <div class="rounded-3 p-2 bg-warning-subtle text-warning"><i class="bi bi-person-badge fs-5"></i></div>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Hospital Staff &amp; Receptionist Desk</h4>
+            <p class="text-muted small mb-3">
+              Front office operations, OPD admissions, appointment scheduling, and cashier billing collection.
+            </p>
+
+            <div class="mb-4 flex-grow-1 small text-muted">
+              <div class="mb-2"><i class="bi bi-check2 text-warning me-2"></i> Patient registrations &amp; demographic records</div>
+              <div class="mb-2"><i class="bi bi-check2 text-warning me-2"></i> Doctor scheduling with conflict prevention</div>
+              <div class="mb-2"><i class="bi bi-check2 text-warning me-2"></i> Cashier billing, receipt generation &amp; payment recording</div>
+              <div class="mb-2"><i class="bi bi-check2 text-warning me-2"></i> Daily outpatient queue check-ins &amp; status tracking</div>
+            </div>
+
+            <div class="mt-auto d-flex gap-2">
+              <a href="{% url 'receptionist_login' %}" class="btn btn-warning flex-grow-1 rounded-pill fw-bold text-dark">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Receptionist Desk Login
+              </a>
+              <a href="{% url 'staff_login' %}" class="btn btn-outline-secondary flex-grow-1 rounded-pill fw-bold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Staff Login
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Patient Portal -->
+        <div class="col-md-6 col-lg-6" data-aos="fade-up" data-aos-delay="300">
+          <div class="card border rounded-4 p-4 h-100 shadow-sm bg-white d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold">Patient Access</span>
+              <div class="rounded-3 p-2 bg-success-subtle text-success"><i class="bi bi-person-heart fs-5"></i></div>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Patient Healthcare Portal</h4>
+            <p class="text-muted small mb-3">
+              Personal electronic health records, consultation history, digital prescriptions, lab test reports, and billing receipts.
+            </p>
+
+            <div class="mb-4 flex-grow-1 small text-muted">
+              <div class="mb-2"><i class="bi bi-check2 text-success me-2"></i> View upcoming &amp; past doctor appointments</div>
+              <div class="mb-2"><i class="bi bi-check2 text-success me-2"></i> Access active digital prescriptions &amp; medications</div>
+              <div class="mb-2"><i class="bi bi-check2 text-success me-2"></i> Review diagnostic lab reports &amp; test orders</div>
+              <div class="mb-2"><i class="bi bi-check2 text-success me-2"></i> Direct online booking &amp; automated notifications</div>
+            </div>
+
+            <div class="mt-auto">
+              <a href="{% url 'patient_login' %}" class="btn btn-success w-100 rounded-pill fw-bold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Patient Portal Login
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+{% endblock %}

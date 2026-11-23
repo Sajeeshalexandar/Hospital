@@ -1,0 +1,361 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>{% block title %}MediSaaS Healthcare &mdash; Clinic{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Excellence in healthcare with compassionate patient care, digital health records, and advanced medical expertise across specialized departments.{% endblock %}">
+
+  <!-- Favicons -->
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/aos/aos.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/glightbox/css/glightbox.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/fontawesome-free/css/all.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/swiper/swiper-bundle.min.css' %}" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+
+  <style>
+    /* Header CTA Button */
+    .header .cta-btn {
+      color: var(--contrast-color);
+      background: var(--accent-color);
+      font-family: var(--nav-font);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 22px;
+      margin-left: 20px;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header .cta-btn:hover {
+      background: color-mix(in srgb, var(--accent-color), black 10%);
+      color: var(--contrast-color);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(23, 92, 221, 0.25);
+    }
+
+    /* Flash Messages Container */
+    .website-messages {
+      position: relative;
+      z-index: 1020;
+      margin-top: 110px;
+      margin-bottom: -90px;
+    }
+    .index-page .website-messages {
+      margin-top: 115px;
+      margin-bottom: -90px;
+    }
+    .website-alert {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .website-alert.alert-danger {
+      background-color: #df1529;
+      color: #ffffff;
+    }
+    .website-alert.alert-success {
+      background-color: #059652;
+      color: #ffffff;
+    }
+    .website-alert .btn-close {
+      filter: brightness(0) invert(1);
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+  <!-- Header -->
+  <header id="header" class="header fixed-top">
+
+    <!-- Top Bar -->
+    <div class="topbar d-flex align-items-center dark-background">
+      <div class="container d-flex justify-content-center justify-content-md-between">
+        <div class="contact-info d-flex align-items-center">
+          <i class="bi bi-envelope d-flex align-items-center">
+            <a href="mailto:care@medisaas.com">care@medisaas.com</a>
+          </i>
+          <i class="bi bi-phone d-flex align-items-center ms-4">
+            <span>+91 22 2847 9000</span>
+          </i>
+          <span class="ms-4 text-white-50 d-none d-lg-inline-block">
+            <i class="bi bi-shield-check text-success me-1"></i> Multi-Hospital Network
+          </span>
+        </div>
+        <div class="social-links d-none d-md-flex align-items-center">
+          <a href="#!" class="twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#!" class="facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#!" class="instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#!" class="linkedin"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+    </div><!-- End Top Bar -->
+
+    <!-- Branding -->
+    <div class="branding d-flex align-items-center">
+      <div class="container position-relative d-flex align-items-center justify-content-between">
+        
+        <a href="{% url 'landing' %}" class="logo d-flex align-items-center text-decoration-none">
+          <h1 class="sitename mb-0">Clinic</h1>
+          <span class="badge bg-primary-subtle text-primary ms-2 d-none d-sm-inline-block fw-semibold" style="font-size:11px; font-family:var(--nav-font); letter-spacing:0.3px;">
+            MediSaaS Healthcare
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav id="navmenu" class="navmenu">
+          <ul>
+            <li><a href="{% url 'landing' %}" class="{% if request.resolver_match.url_name == 'landing' %}active{% endif %}">Home</a></li>
+            <li><a href="{% url 'services_view' %}" class="{% if request.resolver_match.url_name == 'services_view' %}active{% endif %}">Specialties</a></li>
+            <li><a href="{% url 'doctors_directory' %}" class="{% if request.resolver_match.url_name == 'doctors_directory' %}active{% endif %}">Doctors</a></li>
+            <li><a href="{% url 'book_appointment' %}" class="{% if request.resolver_match.url_name == 'book_appointment' %}active{% endif %}">Appointment</a></li>
+            <li><a href="{% url 'patient_portal' %}" class="{% if request.resolver_match.url_name == 'patient_portal' %}active{% endif %}">Patient Portal</a></li>
+            <li><a href="{% url 'portals_gateway' %}" class="{% if request.resolver_match.url_name == 'portals_gateway' %}active{% endif %}">Staff Portals</a></li>
+            <li class="dropdown">
+              <a href="#"><span>More</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+              <ul>
+                <li><a href="{% url 'landing' %}#home-about">About Us</a></li>
+                <li><a href="{% url 'landing' %}#testimonials">Testimonials</a></li>
+                <li><a href="{% url 'landing' %}#faq">Patient FAQ</a></li>
+                <li><a href="{% url 'landing' %}#gallery">Hospital Gallery</a></li>
+                <li class="dropdown">
+                  <a href="#"><span>Role Logins</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                  <ul>
+                    <li><a href="{% url 'doctor_login' %}"><i class="bi bi-stethoscope me-1 text-primary"></i> Doctor Portal</a></li>
+                    <li><a href="{% url 'receptionist_login' %}"><i class="bi bi-person-badge me-1 text-primary"></i> Reception Desk</a></li>
+                    <li><a href="{% url 'hospital_admin_login' %}"><i class="bi bi-building-gear me-1 text-primary"></i> Hospital Admin</a></li>
+                    <li><a href="{% url 'super_admin_login' %}"><i class="bi bi-shield-lock me-1 text-danger"></i> Super Admin</a></li>
+                    <li><a href="{% url 'staff_login' %}"><i class="bi bi-people me-1 text-secondary"></i> Staff Login</a></li>
+                    <li><a href="{% url 'patient_login' %}"><i class="bi bi-heart me-1 text-success"></i> Patient Account</a></li>
+                  </ul>
+                </li>
+                <li><a href="{% url 'portals_gateway' %}">Portals Directory</a></li>
+              </ul>
+            </li>
+          </ul>
+          <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        </nav>
+
+        <a class="cta-btn d-none d-sm-inline-flex" href="{% url 'book_appointment' %}">
+          <i class="bi bi-calendar2-check"></i> Book Appointment
+        </a>
+
+      </div>
+    </div><!-- End Branding -->
+
+  </header><!-- End Header -->
+
+  <!-- Flash Messages -->
+  {% if messages %}
+  <div class="website-messages">
+    <div class="container">
+      {% for message in messages %}
+      <div class="alert website-alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-3" role="alert">
+        <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer" class="footer-16 footer position-relative">
+
+    <div class="container">
+
+      <div class="footer-main" data-aos="fade-up" data-aos-delay="100">
+        <div class="row align-items-start">
+
+          <div class="col-lg-5">
+            <div class="brand-section">
+              <a href="{% url 'landing' %}" class="logo d-flex align-items-center mb-4 text-decoration-none">
+                <span class="sitename">Clinic</span>
+              </a>
+              <p class="brand-description">
+                Empowering healthcare providers and patients with advanced clinical management, instant specialist booking, certified digital diagnostics, and secure electronic health records.
+              </p>
+
+              <div class="contact-info mt-5">
+                <div class="contact-item">
+                  <i class="bi bi-geo-alt"></i>
+                  <span>Plot 14, Health Park, Powai, Mumbai 400076</span>
+                </div>
+                <div class="contact-item">
+                  <i class="bi bi-telephone"></i>
+                  <span>+91 22 2847 9000 &bull; Ambulance: Dial 108</span>
+                </div>
+                <div class="contact-item">
+                  <i class="bi bi-envelope"></i>
+                  <span>care@medisaas.com</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="footer-nav-wrapper">
+              <div class="row">
+
+                <div class="col-6 col-lg-3">
+                  <div class="nav-column">
+                    <h6>Patients</h6>
+                    <nav class="footer-nav">
+                      <a href="{% url 'book_appointment' %}">Book Appointment</a>
+                      <a href="{% url 'doctors_directory' %}">Find Specialists</a>
+                      <a href="{% url 'services_view' %}">Medical Care</a>
+                      <a href="{% url 'patient_portal' %}">Patient Portal</a>
+                      <a href="{% url 'patient_portal' %}">Lab Results</a>
+                    </nav>
+                  </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                  <div class="nav-column">
+                    <h6>Specialties</h6>
+                    <nav class="footer-nav">
+                      <a href="{% url 'services_view' %}">Cardiology</a>
+                      <a href="{% url 'services_view' %}">Neurology</a>
+                      <a href="{% url 'services_view' %}">Pediatrics</a>
+                      <a href="{% url 'services_view' %}">Orthopedics</a>
+                      <a href="{% url 'services_view' %}">Diagnostics</a>
+                    </nav>
+                  </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                  <div class="nav-column">
+                    <h6>Portals</h6>
+                    <nav class="footer-nav">
+                      <a href="{% url 'doctor_login' %}">Doctor Portal</a>
+                      <a href="{% url 'receptionist_login' %}">Reception Desk</a>
+                      <a href="{% url 'hospital_admin_login' %}">Hospital Admin</a>
+                      <a href="{% url 'super_admin_login' %}">Super Admin</a>
+                      <a href="{% url 'portals_gateway' %}">Role Gateway</a>
+                    </nav>
+                  </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                  <div class="nav-column">
+                    <h6>Emergency</h6>
+                    <nav class="footer-nav">
+                      <a href="tel:+912228479000">24/7 Hotline</a>
+                      <a href="tel:108">Ambulance 108</a>
+                      <a href="{% url 'landing' %}#home-about">Facilities</a>
+                      <a href="{% url 'landing' %}#faq">Patient FAQ</a>
+                      <a href="{% url 'landing' %}#testimonials">Testimonials</a>
+                    </nav>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="footer-social" data-aos="fade-up" data-aos-delay="200">
+        <div class="row align-items-center">
+          <div class="col-lg-6">
+            <div class="newsletter-section">
+              <h5>Accredited Digital Healthcare Network</h5>
+              <p>Certified hospitals providing exceptional outpatient and inpatient healthcare.</p>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="social-section">
+              <div class="social-links">
+                <a href="#!" class="social-link"><i class="bi bi-twitter-x"></i><span>Twitter</span></a>
+                <a href="#!" class="social-link"><i class="bi bi-facebook"></i><span>Facebook</span></a>
+                <a href="#!" class="social-link"><i class="bi bi-instagram"></i><span>Instagram</span></a>
+                <a href="#!" class="social-link"><i class="bi bi-linkedin"></i><span>LinkedIn</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <div class="bottom-content" data-aos="fade-up" data-aos-delay="300">
+          <div class="row align-items-center">
+
+            <div class="col-lg-6">
+              <div class="copyright">
+                <p>&copy; <span class="sitename">Clinic</span> / MediSaaS Healthcare. All rights reserved.</p>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="legal-links">
+                <a href="#!">Privacy Policy</a>
+                <a href="#!">Terms of Service</a>
+                <a href="#!">Cookie Policy</a>
+                <div class="credits">
+                  Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </footer><!-- End Footer -->
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center">
+    <i class="bi bi-arrow-up-short"></i>
+  </a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/aos/aos.js' %}"></script>
+  <script src="{% static 'assets/vendor/glightbox/js/glightbox.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/purecounter/purecounter_vanilla.js' %}"></script>
+  <script src="{% static 'assets/vendor/swiper/swiper-bundle.min.js' %}"></script>
+
+  <!-- Main JS File -->
+  <script src="{% static 'assets/js/main.js' %}"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

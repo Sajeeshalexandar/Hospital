@@ -1,0 +1,38 @@
+{% extends "website/base_website.html" %}
+{% load static %}
+
+{% block title %}500 &mdash; Internal Server Error | MediSaaS Healthcare{% endblock %}
+
+{% block content %}
+  <div class="page-title" data-aos="fade">
+    <div class="heading">
+      <div class="container text-center">
+        <h1>Server Error</h1>
+        <p class="mb-0">Something went wrong on our end. Please try again shortly.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="py-5 bg-light text-center">
+    <div class="container py-5" data-aos="fade-up">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm rounded-4 p-5 bg-white">
+            <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center bg-warning-subtle text-warning" style="width: 80px; height: 80px; font-size: 38px;">
+              <i class="bi bi-gear-wide-connected"></i>
+            </div>
+            <h2 class="fw-bold mb-3">500 &mdash; Unexpected Server Error</h2>
+            <p class="text-muted mb-4">
+              Our engineering team has been notified. Please try returning home or booking your consultation in a few moments.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+              <a href="{% url 'landing' %}" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                <i class="bi bi-house me-1"></i> Return Home
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

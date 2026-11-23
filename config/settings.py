@@ -31,7 +31,7 @@ if render_hostname and not secret_key:
 SECRET_KEY = secret_key or "temporary-local-key"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DEBUG", "False").lower() in {"true", "1", "yes"}
+DEBUG = os.environ.get("DEBUG", "True" if not render_hostname else "False").lower() in {"true", "1", "yes"}
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 ALLOWED_HOSTS.extend(
@@ -162,7 +162,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "/static/"
-
+STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STORAGES = {
