@@ -1,10 +1,26 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import Http404
 from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.db.models import Q
 
 from accounts.decorators import superadmin_required, hospital_admin_required
 from accounts.helpers import get_user_hospital
-from .models import Hospital, HospitalSettings
-from .forms import HospitalForm, HospitalSettingsForm
+from memberships.models import HospitalMembership
+from .models import Hospital, HospitalSettings, HospitalTemplate
+from .forms import HospitalForm, HospitalSettingsForm, HospitalAdminCreateForm
+
+User = get_user_model()
+
+
+WEBSITE_TEMPLATE_CODES = {
+    "MODERN_BLUE",
+    "WELLNESS_GREEN",
+    "PREMIUM_CARE",
+    "COMMUNITY_HEALTH",
+    "CHILDRENS_HOSPITAL",
+}
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -14,12 +30,16 @@ from .forms import HospitalForm, HospitalSettingsForm
 @superadmin_required
 def hospital_list(request):
     """Super Admin: list every hospital with search and status filter."""
-    hospitals = Hospital.objects.all().order_by("-created_at")
+    hospitals = Hospital.objects.select_related("template").all().order_by("-created_at")
 
-    # Simple search by name or city
+    # Simple search by name, city, or registration number
     q = request.GET.get("q", "").strip()
     if q:
-        hospitals = hospitals.filter(name__icontains=q) | hospitals.filter(city__icontains=q)
+        hospitals = hospitals.filter(
+            Q(name__icontains=q)
+            | Q(city__icontains=q)
+            | Q(registration_number__icontains=q)
+        )
 
     # Filter by status
     status = request.GET.get("status", "")
@@ -36,27 +56,104 @@ def hospital_list(request):
     return render(request, "super_admin/hospitals/list.html", context)
 
 
+def _create_hospital_admin_user(hospital, admin_form):
+    """Create a new User and assign them as HOSPITAL_ADMIN for the given hospital."""
+    email = admin_form.cleaned_data["email"]
+    user = User.objects.create_user(
+        username=email,
+        email=email,
+        first_name=admin_form.cleaned_data["first_name"],
+        last_name=admin_form.cleaned_data["last_name"],
+        password=admin_form.cleaned_data["password"],
+        is_active=True,
+    )
+    HospitalMembership.objects.create(
+        user=user,
+        hospital=hospital,
+        role=HospitalMembership.Role.HOSPITAL_ADMIN,
+        is_active=True,
+    )
+    return user
+
+
 @superadmin_required
 def hospital_create(request):
-    """Super Admin: create a new hospital and auto-create its settings."""
+    """Super Admin: create a new hospital, its settings, and optionally its Hospital Admin."""
     form = HospitalForm(request.POST or None)
+    create_admin = request.POST.get("create_admin") == "on"
+    admin_form = HospitalAdminCreateForm(
+        request.POST if create_admin else None,
+        prefix="admin",
+    )
 
     if request.method == "POST":
-        if form.is_valid():
-            hospital = form.save()
-            # Always auto-create a HospitalSettings row so Hospital Admins
-            # can edit settings without a DoesNotExist crash.
-            HospitalSettings.objects.get_or_create(hospital=hospital)
-            messages.success(
-                request,
-                f"Hospital '{hospital.name}' created successfully.",
-            )
+        form_valid = form.is_valid()
+        admin_valid = admin_form.is_valid() if create_admin else True
+
+        if form_valid and admin_valid:
+            with transaction.atomic():
+                hospital = form.save()
+                # Always auto-create a HospitalSettings row so Hospital Admins
+                # can edit settings without a DoesNotExist crash.
+                HospitalSettings.objects.get_or_create(hospital=hospital)
+
+                if create_admin:
+                    admin_user = _create_hospital_admin_user(hospital, admin_form)
+                    messages.success(
+                        request,
+                        f"Hospital '{hospital.name}' created successfully and Hospital Admin '{admin_user.email}' assigned.",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"Hospital '{hospital.name}' created successfully.",
+                    )
             return redirect("hospital_list")
         else:
             messages.error(request, "Please fix the errors below.")
 
-    context = {"form": form, "action": "Create"}
+    context = {
+        "form": form,
+        "admin_form": admin_form,
+        "create_admin": create_admin,
+        "action": "Create",
+    }
     return render(request, "super_admin/hospitals/form.html", context)
+
+
+@superadmin_required
+def hospital_add_admin(request, pk):
+    """Super Admin: create and assign a new Hospital Admin to an existing hospital."""
+    hospital = get_object_or_404(Hospital, pk=pk)
+    if request.method != "POST":
+        return redirect("hospital_detail", pk=pk)
+
+    admin_form = HospitalAdminCreateForm(request.POST, prefix="admin")
+    if admin_form.is_valid():
+        with transaction.atomic():
+            admin_user = _create_hospital_admin_user(hospital, admin_form)
+        messages.success(
+            request,
+            f"Hospital Admin '{admin_user.email}' added to '{hospital.name}'.",
+        )
+        return redirect("hospital_detail", pk=pk)
+
+    settings_obj = getattr(hospital, "settings", None)
+    subscriptions = hospital.subscriptions.select_related("plan").order_by("-start_date")
+    memberships = hospital.memberships.select_related("user").order_by("role")
+    messages.error(request, "Please fix the Hospital Admin details below.")
+    return render(
+        request,
+        "super_admin/hospitals/detail.html",
+        {
+            "hospital": hospital,
+            "settings_obj": settings_obj,
+            "subscriptions": subscriptions,
+            "memberships": memberships,
+            "admin_form": admin_form,
+            "open_admin_modal": True,
+        },
+    )
 
 
 @superadmin_required
@@ -114,6 +211,21 @@ def hospital_delete(request, pk):
     return render(request, "super_admin/hospitals/confirm_delete.html", context)
 
 
+@superadmin_required
+def super_admin_template_demo(request, template_code):
+    template = get_object_or_404(
+        HospitalTemplate,
+        template_code=template_code,
+        is_active=True,
+    )
+    if template_code not in WEBSITE_TEMPLATE_CODES:
+        raise Http404("Website design preview not found.")
+
+    request.session["website_theme_code"] = template.template_code
+    request.session["website_theme_preview"] = True
+    return redirect("landing")
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # HOSPITAL ADMIN — View & Edit their own hospital
 # ══════════════════════════════════════════════════════════════════════════════
@@ -165,3 +277,69 @@ def my_hospital_settings(request):
 
     context = {"form": form, "hospital": hospital}
     return render(request, "hospital_admin/my_hospital_settings.html", context)
+
+
+@hospital_admin_required
+def hospital_template_gallery(request):
+    hospital = get_user_hospital(request.user)
+    if not hospital:
+        messages.error(request, "No hospital associated with your account.")
+        return redirect("hospital_admin_login")
+
+    templates = HospitalTemplate.objects.filter(
+        is_active=True,
+        template_code__in=WEBSITE_TEMPLATE_CODES,
+    ).order_by("name")
+    if request.method == "POST":
+        template = templates.filter(pk=request.POST.get("template")).first()
+        if not template:
+            messages.error(request, "Please select an available website design.")
+            return redirect("hospital_template_gallery")
+        hospital.template = template
+        hospital.save(update_fields=["template", "updated_at"])
+        messages.success(request, f"{template.name} is now your website design.")
+        return redirect("hospital_template_gallery")
+
+    return render(
+        request,
+        "hospital_admin/website_templates.html",
+        {"hospital": hospital, "templates": templates},
+    )
+
+
+@hospital_admin_required
+def hospital_template_preview(request, template_code):
+    template = get_object_or_404(
+        HospitalTemplate,
+        template_code=template_code,
+        is_active=True,
+    )
+    if template_code not in WEBSITE_TEMPLATE_CODES:
+        raise Http404("Website design preview not found.")
+
+    hospital = get_user_hospital(request.user)
+    if not hospital:
+        messages.error(request, "No hospital associated with your account.")
+        return redirect("hospital_admin_login")
+
+    request.session["website_theme_code"] = template.template_code
+    request.session["website_theme_preview"] = True
+    return redirect("landing")
+
+
+def public_hospital_website(request, pk):
+    hospital = get_object_or_404(
+        Hospital.objects.select_related("template"),
+        pk=pk,
+        status=Hospital.Status.ACTIVE,
+    )
+    template = hospital.template
+    if not template or template.template_code not in WEBSITE_TEMPLATE_CODES:
+        template = get_object_or_404(
+            HospitalTemplate,
+            template_code="MODERN_BLUE",
+            is_active=True,
+        )
+    request.session["website_theme_code"] = template.template_code
+    request.session["website_theme_preview"] = False
+    return redirect("landing")

@@ -35,7 +35,7 @@
 
   <div class="d-flex align-items-center gap-2">
     <!-- Status Transition -->
-    {% if request.user.hospital_memberships.first.role != 'DOCTOR' %}
+    {% if user_role != 'DOCTOR' %}
     <div class="dropdown">
       <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
         Status: <strong>{{ invoice.get_status_display }}</strong>
@@ -112,7 +112,7 @@
             <strong class="text-muted d-block small">BILLED TO:</strong>
             <span class="fs-6 fw-bold text-dark">{{ invoice.patient.user.get_full_name|default:"Patient" }}</span>
             <div class="text-muted">ID: {{ invoice.patient.patient_id_code }}</div>
-            <div class="text-muted">Phone: {{ invoice.patient.contact_phone|default:"—" }}</div>
+            <div class="text-muted">Phone: {{ invoice.patient.contact_number|default:"—" }}</div>
           </div>
           <div class="col-sm-6 text-sm-end">
             {% if invoice.appointment %}

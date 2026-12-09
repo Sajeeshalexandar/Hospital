@@ -19,4 +19,7 @@ urlpatterns = [
 
     # ── Role Portals & Admin Login Gateway ─────────────────────────────────
     path("portals/", views.portals_gateway, name="portals_gateway"),
+
+    # ── Preview theme reset ────────────────────────────────────────────────
+    path("website-theme/reset/", views.clear_website_theme, name="clear_website_theme"),
 ]

@@ -138,8 +138,11 @@
 
 <!-- Hospital Memberships Card -->
 <div class="card border-0 shadow-sm" style="border-radius:12px;">
-  <div class="card-header bg-white py-3 border-bottom">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
     <h6 class="fw-bold mb-0"><i class="bi bi-people text-primary me-2"></i>Staff & User Memberships</h6>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addHospitalAdminModal">
+      <i class="bi bi-person-plus me-1"></i> Add Hospital Admin
+    </button>
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">
@@ -176,4 +179,68 @@
     </div>
   </div>
 </div>
+
+<!-- Add Hospital Admin Modal -->
+<div class="modal fade" id="addHospitalAdminModal" tabindex="-1" aria-labelledby="addHospitalAdminModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow" style="border-radius:12px;">
+      <div class="modal-header border-bottom">
+        <h6 class="modal-title fw-bold" id="addHospitalAdminModalLabel"><i class="bi bi-person-plus text-primary me-2"></i>Add Hospital Admin for {{ hospital.name }}</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="{% url 'hospital_add_admin' hospital.pk %}" novalidate>
+        {% csrf_token %}
+        <div class="modal-body">
+          {% if admin_form and admin_form.non_field_errors %}
+            <div class="alert alert-danger py-2">
+              {% for error in admin_form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
+              <input type="text" name="admin-first_name" value="{{ admin_form.first_name.value|default:'' }}" class="form-control {% if admin_form and admin_form.first_name.errors %}is-invalid{% endif %}" required>
+              {% if admin_form %}{% for error in admin_form.first_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Last Name <span class="text-danger">*</span></label>
+              <input type="text" name="admin-last_name" value="{{ admin_form.last_name.value|default:'' }}" class="form-control {% if admin_form and admin_form.last_name.errors %}is-invalid{% endif %}" required>
+              {% if admin_form %}{% for error in admin_form.last_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Login Email <span class="text-danger">*</span></label>
+              <input type="email" name="admin-email" value="{{ admin_form.email.value|default:'' }}" class="form-control {% if admin_form and admin_form.email.errors %}is-invalid{% endif %}" required>
+              {% if admin_form %}{% for error in admin_form.email.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+              <input type="password" name="admin-password" class="form-control {% if admin_form and admin_form.password.errors %}is-invalid{% endif %}" required>
+              {% if admin_form %}{% for error in admin_form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+              <input type="password" name="admin-confirm_password" class="form-control {% if admin_form and admin_form.confirm_password.errors %}is-invalid{% endif %}" required>
+              {% if admin_form %}{% for error in admin_form.confirm_password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}{% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Hospital Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if open_admin_modal %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var modalEl = document.getElementById("addHospitalAdminModal");
+  if (modalEl && window.bootstrap) {
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+});
+</script>
+{% endif %}
 {% endblock %}

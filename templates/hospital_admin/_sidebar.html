@@ -8,6 +8,9 @@
 <a href="{% url 'my_hospital_profile' %}" class="nav-link {% if 'my_hospital' in request.resolver_match.url_name %}active{% endif %}">
   <i class="bi bi-building"></i> Hospital Profile
 </a>
+<a href="{% url 'hospital_template_gallery' %}" class="nav-link {% if 'hospital_template' in request.resolver_match.url_name %}active{% endif %}">
+  <i class="bi bi-window"></i> Website Designs
+</a>
 
 <div class="nav-section-label">Management</div>
 <a href="{% url 'department_list' %}" class="nav-link {% if 'department' in request.resolver_match.url_name %}active{% endif %}">

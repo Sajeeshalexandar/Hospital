@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.db.models import Q
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from accounts.decorators import roles_required
 from accounts.helpers import get_user_hospital, get_user_role
@@ -34,24 +36,22 @@ def appointment_list(request):
     if status:
         appointments = appointments.filter(status=status)
 
-    if doc_id:
-        appointments = appointments.filter(doctor_id=doc_id)
+    if doc_id and doc_id.isdigit():
+        appointments = appointments.filter(doctor_id=int(doc_id))
     elif role == "DOCTOR" and doctor_profile and not request.GET.get("all"):
         # By default, a doctor sees their own appointments unless "all" is set
         appointments = appointments.filter(doctor=doctor_profile)
 
-    if date_filter:
-        appointments = appointments.filter(start_at__date=date_filter)
+    parsed_date = parse_date(date_filter) if date_filter else None
+    if parsed_date:
+        appointments = appointments.filter(start_at__date=parsed_date)
 
     if q:
         appointments = appointments.filter(
-            patient__patient_id_code__icontains=q
-        ) | appointments.filter(
-            patient__user__first_name__icontains=q
-        ) | appointments.filter(
-            patient__user__last_name__icontains=q
-        ) | appointments.filter(
-            reason_for_visit__icontains=q
+            Q(patient__patient_id_code__icontains=q)
+            | Q(patient__user__first_name__icontains=q)
+            | Q(patient__user__last_name__icontains=q)
+            | Q(reason_for_visit__icontains=q)
         )
 
     doctors = DoctorProfile.objects.filter(hospital=hospital, is_active=True).select_related("user")

@@ -2,6 +2,7 @@ from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db.models import Sum, Count, Q
 from django.utils import timezone
 
@@ -109,6 +110,68 @@ def super_admin_dashboard(request):
         "notifications": notifications,
     }
     return render(request, "super_admin/dashboard.html", context)
+
+
+@superadmin_required
+def super_admin_users(request):
+    from accounts.models import User
+
+    users = User.objects.prefetch_related("hospital_memberships__hospital").order_by(
+        "email"
+    )
+    query = request.GET.get("q", "").strip()
+    if query:
+        users = users.filter(
+            Q(email__icontains=query)
+            | Q(username__icontains=query)
+            | Q(first_name__icontains=query)
+            | Q(last_name__icontains=query)
+        )
+
+    page = Paginator(users, 25).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "super_admin/users.html",
+        {"users": page, "query": query},
+    )
+
+
+@superadmin_required
+def super_admin_memberships(request):
+    from memberships.models import HospitalMembership
+
+    memberships = HospitalMembership.objects.select_related(
+        "user", "hospital"
+    ).order_by("hospital__name", "role", "user__email")
+    query = request.GET.get("q", "").strip()
+    role = request.GET.get("role", "")
+    status = request.GET.get("status", "")
+
+    if query:
+        memberships = memberships.filter(
+            Q(user__email__icontains=query)
+            | Q(user__username__icontains=query)
+            | Q(hospital__name__icontains=query)
+            | Q(hospital__registration_number__icontains=query)
+        )
+    valid_roles = {value for value, _ in HospitalMembership.Role.choices}
+    if role in valid_roles:
+        memberships = memberships.filter(role=role)
+    if status in {"active", "inactive"}:
+        memberships = memberships.filter(is_active=(status == "active"))
+
+    page = Paginator(memberships, 25).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "super_admin/memberships.html",
+        {
+            "memberships": page,
+            "query": query,
+            "role_filter": role,
+            "status_filter": status,
+            "role_choices": HospitalMembership.Role.choices,
+        },
+    )
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -317,7 +380,7 @@ def receptionist_dashboard(request):
 
     recent_patients = PatientProfile.objects.filter(
         hospital=hospital,
-    ).order_by("-created_at")[:6]
+    ).select_related("user").order_by("-created_at")[:6]
 
     recent_invoices = Invoice.objects.filter(
         hospital=hospital,
@@ -397,11 +460,14 @@ def patient_dashboard(request):
     from billing.models import Invoice
     from notifications.models import Notification
 
-    patient = get_object_or_404(
-        PatientProfile.objects.select_related("user", "hospital"),
-        user=request.user,
-        is_active=True,
+    patient = (
+        PatientProfile.objects.select_related("user", "hospital")
+        .filter(user=request.user, is_active=True)
+        .first()
     )
+    if not patient:
+        from django.http import Http404
+        raise Http404("Active patient profile not found.")
 
     now = timezone.now()
 
@@ -472,11 +538,15 @@ def patient_dashboard(request):
             patient.contact_number = contact_number
         if address:
             patient.address = address
-        if emergency_contact_name:
-            patient.emergency_contact_name = emergency_contact_name
-        if emergency_contact_number:
-            patient.emergency_contact_number = emergency_contact_number
-        patient.save()
+        patient.emergency_contact_name = emergency_contact_name
+        patient.emergency_contact_number = emergency_contact_number
+        patient.save(update_fields=[
+            "contact_number",
+            "address",
+            "emergency_contact_name",
+            "emergency_contact_number",
+            "updated_at",
+        ])
         messages.success(request, "Your personal contact information has been updated successfully.")
         return redirect("patient_dashboard")
 
@@ -516,19 +586,30 @@ def hospital_admin_analytics(request):
 
     hospital = get_user_hospital(request.user)
 
-    total_appts = Appointment.objects.filter(hospital=hospital).count()
-    completed_appts = Appointment.objects.filter(hospital=hospital, status=Appointment.Status.COMPLETED).count()
-    pending_appts = Appointment.objects.filter(hospital=hospital, status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED]).count()
-    cancelled_appts = Appointment.objects.filter(hospital=hospital, status=Appointment.Status.CANCELLED).count()
-    no_show_appts = Appointment.objects.filter(hospital=hospital, status=Appointment.Status.NO_SHOW).count()
+    appt_agg = Appointment.objects.filter(hospital=hospital).aggregate(
+        total=Count("id"),
+        completed=Count("id", filter=Q(status=Appointment.Status.COMPLETED)),
+        pending=Count("id", filter=Q(status__in=[Appointment.Status.PENDING, Appointment.Status.CONFIRMED])),
+        cancelled=Count("id", filter=Q(status=Appointment.Status.CANCELLED)),
+        no_show=Count("id", filter=Q(status=Appointment.Status.NO_SHOW)),
+    )
+    total_appts = appt_agg["total"] or 0
+    completed_appts = appt_agg["completed"] or 0
+    pending_appts = appt_agg["pending"] or 0
+    cancelled_appts = appt_agg["cancelled"] or 0
+    no_show_appts = appt_agg["no_show"] or 0
 
     completion_rate = round((completed_appts / total_appts * 100), 1) if total_appts > 0 else 0
     cancellation_rate = round((cancelled_appts / total_appts * 100), 1) if total_appts > 0 else 0
 
-    invoices = Invoice.objects.filter(hospital=hospital).exclude(status=Invoice.Status.VOID)
-    total_billed = invoices.aggregate(Sum("total_amount"))["total_amount__sum"] or Decimal("0.00")
-    total_tax = invoices.aggregate(Sum("tax_amount"))["tax_amount__sum"] or Decimal("0.00")
-    total_discount = invoices.aggregate(Sum("discount_amount"))["discount_amount__sum"] or Decimal("0.00")
+    inv_agg = Invoice.objects.filter(hospital=hospital).exclude(status=Invoice.Status.VOID).aggregate(
+        total_billed=Sum("total_amount"),
+        total_tax=Sum("tax_amount"),
+        total_discount=Sum("discount_amount"),
+    )
+    total_billed = inv_agg["total_billed"] or Decimal("0.00")
+    total_tax = inv_agg["total_tax"] or Decimal("0.00")
+    total_discount = inv_agg["total_discount"] or Decimal("0.00")
 
     payments = Payment.objects.filter(invoice__hospital=hospital, status=Payment.Status.COMPLETED)
     total_collected = payments.aggregate(Sum("amount"))["amount__sum"] or Decimal("0.00")
@@ -554,11 +635,16 @@ def hospital_admin_analytics(request):
         .order_by("-total_appts")[:8]
     )
 
-    total_labs = LabTestOrder.objects.filter(hospital=hospital).count()
-    completed_labs = LabTestOrder.objects.filter(hospital=hospital, status=LabTestOrder.Status.COMPLETED).count()
-    pending_labs = LabTestOrder.objects.filter(hospital=hospital, status__in=[
-        LabTestOrder.Status.REQUESTED, LabTestOrder.Status.COLLECTED, LabTestOrder.Status.PROCESSING
-    ]).count()
+    lab_agg = LabTestOrder.objects.filter(hospital=hospital).aggregate(
+        total=Count("id"),
+        completed=Count("id", filter=Q(status=LabTestOrder.Status.COMPLETED)),
+        pending=Count("id", filter=Q(status__in=[
+            LabTestOrder.Status.REQUESTED, LabTestOrder.Status.COLLECTED, LabTestOrder.Status.PROCESSING
+        ])),
+    )
+    total_labs = lab_agg["total"] or 0
+    completed_labs = lab_agg["completed"] or 0
+    pending_labs = lab_agg["pending"] or 0
     lab_turnaround_rate = round((completed_labs / total_labs * 100), 1) if total_labs > 0 else 100.0
 
     total_prescriptions = Prescription.objects.filter(doctor__hospital=hospital).count()
@@ -672,8 +758,9 @@ def super_admin_analytics(request):
     total_mrr = Decimal("0.00")
     for sub in active_subs:
         if sub.plan and sub.plan.price:
-            if sub.plan.duration_days and sub.plan.duration_days > 60:
-                total_mrr += sub.plan.price / Decimal("12.0")
+            if sub.plan.duration_days and sub.plan.duration_days > 0:
+                months = Decimal(sub.plan.duration_days) / Decimal("30.0")
+                total_mrr += sub.plan.price / months
             else:
                 total_mrr += sub.plan.price
 

@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.decorators import roles_required
@@ -35,9 +36,14 @@ def _generate_report_number(hospital):
 def order_list(request):
     """List lab test orders with status filters and search."""
     hospital = get_user_hospital(request.user)
-    orders = LabTestOrder.objects.select_related(
-        "patient", "patient__user", "doctor", "doctor__user", "appointment"
-    ).filter(hospital=hospital).order_by("-ordered_at")
+    orders = (
+        LabTestOrder.objects.select_related(
+            "patient", "patient__user", "doctor", "doctor__user", "appointment"
+        )
+        .prefetch_related("reports")
+        .filter(hospital=hospital)
+        .order_by("-ordered_at")
+    )
 
     status = request.GET.get("status", "")
     q = request.GET.get("q", "").strip()
@@ -47,11 +53,10 @@ def order_list(request):
 
     if q:
         orders = orders.filter(
-            test_name__icontains=q
-        ) | orders.filter(
-            patient__patient_id_code__icontains=q
-        ) | orders.filter(
-            patient__user__first_name__icontains=q
+            Q(test_name__icontains=q)
+            | Q(patient__patient_id_code__icontains=q)
+            | Q(patient__user__first_name__icontains=q)
+            | Q(patient__user__last_name__icontains=q)
         )
 
     context = {
@@ -116,6 +121,9 @@ def report_upload(request, pk):
     """Upload lab report results and file attachment."""
     hospital = get_user_hospital(request.user)
     order = get_object_or_404(LabTestOrder, pk=pk, hospital=hospital)
+    if order.status == LabTestOrder.Status.CANCELLED:
+        messages.error(request, "Cannot upload a report for a cancelled lab order.")
+        return redirect("lab_order_list")
     form = LabReportForm(request.POST or None, request.FILES or None)
 
     if request.method == "POST":
@@ -148,7 +156,7 @@ def report_upload(request, pk):
             )
 
             # Notify doctor
-            if order.doctor.user:
+            if order.doctor and order.doctor.user:
                 create_notification(
                     order.doctor.user,
                     "Lab Report Ready",

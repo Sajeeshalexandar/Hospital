@@ -1,12 +1,21 @@
-from django.shortcuts import render
-from accounts.decorators import roles_required
-from accounts.helpers import get_user_hospital
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.db.models import Q
+from accounts.decorators import ROLE_LOGIN_URLS
+from accounts.helpers import get_user_hospital, get_user_role
 from .models import AuditLog
 
 
-@roles_required("HOSPITAL_ADMIN")
 def audit_log_list(request):
-    """View security and transactional audit trail for the hospital."""
+    """View security and transactional audit trail for the hospital or platform."""
+    if not request.user.is_authenticated:
+        return redirect(ROLE_LOGIN_URLS["HOSPITAL_ADMIN"])
+
+    role = get_user_role(request.user)
+    if not request.user.is_superuser and role != "HOSPITAL_ADMIN":
+        messages.error(request, "You do not have permission to access this page.")
+        return redirect(ROLE_LOGIN_URLS["HOSPITAL_ADMIN"])
+
     hospital = get_user_hospital(request.user)
     if request.user.is_superuser:
         logs = AuditLog.objects.select_related("actor", "hospital").all().order_by("-created_at")
@@ -18,11 +27,9 @@ def audit_log_list(request):
 
     if q:
         logs = logs.filter(
-            description__icontains=q
-        ) | logs.filter(
-            entity_type__icontains=q
-        ) | logs.filter(
-            actor__email__icontains=q
+            Q(description__icontains=q)
+            | Q(entity_type__icontains=q)
+            | Q(actor__email__icontains=q)
         )
 
     if action:

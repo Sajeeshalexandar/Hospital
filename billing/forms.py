@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django import forms
 from patients.models import PatientProfile
 from appointments.models import Appointment
@@ -46,6 +47,7 @@ class InvoiceForm(forms.ModelForm):
 
     def __init__(self, *args, hospital=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.hospital = hospital
         self.fields["invoice_number"].required = False
         self.fields["discount_amount"].required = False
         self.fields["tax_amount"].required = False
@@ -57,7 +59,10 @@ class InvoiceForm(forms.ModelForm):
             self.fields["appointment"].queryset = Appointment.objects.filter(
                 hospital=hospital
             ).select_related("patient", "doctor")
-            self.fields["appointment"].required = False
+        else:
+            self.fields["patient"].queryset = PatientProfile.objects.none()
+            self.fields["appointment"].queryset = Appointment.objects.none()
+        self.fields["appointment"].required = False
 
         self.fields["patient"].widget.attrs.update({"class": "form-select"})
         self.fields["appointment"].widget.attrs.update({"class": "form-select"})
@@ -68,6 +73,24 @@ class InvoiceForm(forms.ModelForm):
         self.fields["appointment"].label_from_instance = (
             lambda obj: f"Appt #{obj.pk} — {obj.patient.user.get_full_name() if obj.patient.user else 'Patient'} with Dr. {obj.doctor.user.get_full_name() if obj.doctor and obj.doctor.user else 'Doctor'} ({obj.start_at.strftime('%Y-%m-%d %H:%M')})"
         )
+
+    def clean_invoice_number(self):
+        inv_num = (self.cleaned_data.get("invoice_number") or "").strip()
+        if inv_num and self.hospital:
+            qs = Invoice.objects.filter(hospital=self.hospital, invoice_number__iexact=inv_num)
+            if self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise forms.ValidationError("An invoice with this number already exists for this hospital.")
+        return inv_num
+
+    def clean(self):
+        cleaned_data = super().clean()
+        patient = cleaned_data.get("patient")
+        appointment = cleaned_data.get("appointment")
+        if patient and appointment and appointment.patient_id != patient.id:
+            self.add_error("appointment", "Selected appointment does not belong to the chosen patient.")
+        return cleaned_data
 
 
 class InvoiceItemForm(forms.ModelForm):
@@ -151,3 +174,9 @@ class PaymentForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["transaction_reference"].required = False
         self.fields["notes"].required = False
+
+    def clean_amount(self):
+        amount = self.cleaned_data.get("amount")
+        if amount is None or amount <= Decimal("0.00"):
+            raise forms.ValidationError("Payment amount must be greater than zero.")
+        return amount

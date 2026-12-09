@@ -1,5 +1,6 @@
 from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Sum, Q
@@ -55,7 +56,7 @@ def _recalculate_invoice(invoice):
     total_paid = sum((p.amount for p in completed_payments), Decimal("0.00"))
 
     if invoice.status != Invoice.Status.VOID:
-        if invoice.total_amount > Decimal("0.00") and total_paid >= invoice.total_amount:
+        if items.exists() and total_paid >= invoice.total_amount:
             invoice.status = Invoice.Status.PAID
         elif total_paid > Decimal("0.00"):
             invoice.status = Invoice.Status.PARTIALLY_PAID
@@ -190,8 +191,8 @@ def invoice_item_add(request, pk):
     hospital = get_user_hospital(request.user)
     invoice = get_object_or_404(Invoice, pk=pk, hospital=hospital)
 
-    if invoice.status == Invoice.Status.VOID:
-        messages.error(request, "Cannot add items to a void invoice.")
+    if invoice.status in {Invoice.Status.VOID, Invoice.Status.PAID}:
+        messages.error(request, f"Cannot add items to a {invoice.get_status_display().lower()} invoice.")
         return redirect("invoice_detail", pk=invoice.pk)
 
     if request.method == "POST":
@@ -229,14 +230,15 @@ def invoice_item_add(request, pk):
 
 
 @roles_required("HOSPITAL_ADMIN", "RECEPTIONIST", "STAFF")
+@require_POST
 def invoice_item_delete(request, invoice_pk, pk):
     """Remove a line item and recalculate totals."""
     hospital = get_user_hospital(request.user)
     invoice = get_object_or_404(Invoice, pk=invoice_pk, hospital=hospital)
     item = get_object_or_404(InvoiceItem, pk=pk, invoice=invoice)
 
-    if invoice.status == Invoice.Status.VOID:
-        messages.error(request, "Cannot modify a void invoice.")
+    if invoice.status in {Invoice.Status.VOID, Invoice.Status.PAID}:
+        messages.error(request, f"Cannot modify a {invoice.get_status_display().lower()} invoice.")
         return redirect("invoice_detail", pk=invoice.pk)
 
     item_desc = item.description
@@ -262,13 +264,25 @@ def payment_record(request, pk):
     hospital = get_user_hospital(request.user)
     invoice = get_object_or_404(Invoice, pk=pk, hospital=hospital)
 
-    if invoice.status == Invoice.Status.VOID:
-        messages.error(request, "Cannot accept payment for a void invoice.")
+    if invoice.status in {Invoice.Status.VOID, Invoice.Status.PAID}:
+        messages.error(request, f"Cannot accept payment for a {invoice.get_status_display().lower()} invoice.")
         return redirect("invoice_detail", pk=invoice.pk)
 
     if request.method == "POST":
         form = PaymentForm(request.POST)
         if form.is_valid():
+            completed_payments = invoice.payments.filter(status=Payment.Status.COMPLETED)
+            total_paid = sum((p.amount for p in completed_payments), Decimal("0.00"))
+            balance_due = max(Decimal("0.00"), invoice.total_amount - total_paid)
+            payment_amount = form.cleaned_data["amount"]
+
+            if balance_due <= Decimal("0.00"):
+                messages.error(request, "This invoice has no remaining balance due.")
+                return redirect("invoice_detail", pk=invoice.pk)
+            if payment_amount > balance_due:
+                messages.error(request, f"Payment amount ({payment_amount}) cannot exceed remaining balance due ({balance_due}).")
+                return redirect("invoice_detail", pk=invoice.pk)
+
             payment = form.save(commit=False)
             payment.invoice = invoice
             payment.status = Payment.Status.COMPLETED
@@ -305,27 +319,34 @@ def payment_record(request, pk):
 
 
 @roles_required("HOSPITAL_ADMIN", "RECEPTIONIST")
+@require_POST
 def invoice_status_update(request, pk):
     """Change invoice status (e.g. mark ISSUED or VOID)."""
     hospital = get_user_hospital(request.user)
     invoice = get_object_or_404(Invoice, pk=pk, hospital=hospital)
 
-    if request.method == "POST":
-        new_status = request.POST.get("status")
-        if new_status in Invoice.Status.values:
-            old_status = invoice.status
-            invoice.status = new_status
-            invoice.save()
+    allowed_manual_statuses = {Invoice.Status.ISSUED, Invoice.Status.VOID}
+    new_status = request.POST.get("status")
+    if new_status not in allowed_manual_statuses:
+        messages.error(request, "Invalid invoice status transition.")
+        return redirect("invoice_detail", pk=invoice.pk)
 
-            log_audit(
-                request,
-                "UPDATE_INVOICE_STATUS",
-                "Invoice",
-                invoice.pk,
-                f"Changed invoice {invoice.invoice_number} status from {old_status} to {new_status}",
-                hospital=hospital,
-            )
+    if invoice.status == Invoice.Status.PAID and new_status == Invoice.Status.ISSUED:
+        messages.error(request, "Cannot revert a paid invoice back to issued.")
+        return redirect("invoice_detail", pk=invoice.pk)
 
-            messages.success(request, f"Invoice status changed to '{invoice.get_status_display()}'.")
+    old_status = invoice.status
+    invoice.status = new_status
+    invoice.save(update_fields=["status", "updated_at"])
 
+    log_audit(
+        request,
+        "UPDATE_INVOICE_STATUS",
+        "Invoice",
+        invoice.pk,
+        f"Changed invoice {invoice.invoice_number} status from {old_status} to {new_status}",
+        hospital=hospital,
+    )
+
+    messages.success(request, f"Invoice status changed to '{invoice.get_status_display()}'.")
     return redirect("invoice_detail", pk=invoice.pk)

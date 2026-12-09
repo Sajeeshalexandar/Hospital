@@ -109,7 +109,7 @@
               <tr>
                 <td class="ps-4 text-muted font-monospace">{{ p.patient_id_code }}</td>
                 <td class="fw-semibold">{{ p.user.get_full_name|default:p.user.email }}</td>
-                <td class="pe-4 text-end text-muted">{{ p.contact_phone|default:"—" }}</td>
+                <td class="pe-4 text-end text-muted">{{ p.contact_number|default:"—" }}</td>
               </tr>
               {% empty %}
               <tr>

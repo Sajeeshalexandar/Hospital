@@ -82,12 +82,99 @@
     .website-alert .btn-close {
       filter: brightness(0) invert(1);
     }
+
+    body.website-theme-wellness_green {
+      --accent-color: #27845e;
+      --nav-hover-color: #27845e;
+      --heading-color: #174a36;
+      --background-color: #fbfefb;
+      --surface-color: #f0f8f2;
+      --bs-primary: #27845e;
+      --bs-primary-rgb: 39, 132, 94;
+      --bs-link-color: #27845e;
+      --bs-link-color-rgb: 39, 132, 94;
+    }
+    body.website-theme-premium_care {
+      --accent-color: #9a6b35;
+      --nav-hover-color: #9a6b35;
+      --heading-color: #30271d;
+      --default-color: #413a32;
+      --surface-color: #f7f3ed;
+      --heading-font: Georgia, serif;
+      --bs-primary: #9a6b35;
+      --bs-primary-rgb: 154, 107, 53;
+      --bs-link-color: #9a6b35;
+      --bs-link-color-rgb: 154, 107, 53;
+    }
+    body.website-theme-community_health {
+      --accent-color: #c94d32;
+      --nav-hover-color: #c94d32;
+      --heading-color: #572d24;
+      --surface-color: #fff5ee;
+      --bs-primary: #c94d32;
+      --bs-primary-rgb: 201, 77, 50;
+      --bs-link-color: #c94d32;
+      --bs-link-color-rgb: 201, 77, 50;
+    }
+    body.website-theme-childrens_hospital {
+      --accent-color: #6c55cf;
+      --nav-hover-color: #6c55cf;
+      --heading-color: #362879;
+      --surface-color: #f4f1ff;
+      --bs-primary: #6c55cf;
+      --bs-primary-rgb: 108, 85, 207;
+      --bs-link-color: #6c55cf;
+      --bs-link-color-rgb: 108, 85, 207;
+    }
+    body[class*="website-theme-"] .btn-primary {
+      --bs-btn-bg: var(--accent-color);
+      --bs-btn-border-color: var(--accent-color);
+      --bs-btn-hover-bg: var(--heading-color);
+      --bs-btn-hover-border-color: var(--heading-color);
+      --bs-btn-active-bg: var(--heading-color);
+      --bs-btn-active-border-color: var(--heading-color);
+    }
+    body[class*="website-theme-"] .btn-outline-primary {
+      --bs-btn-color: var(--accent-color);
+      --bs-btn-border-color: var(--accent-color);
+      --bs-btn-hover-bg: var(--accent-color);
+      --bs-btn-hover-border-color: var(--accent-color);
+    }
+    body[class*="website-theme-"] .text-primary {
+      color: var(--accent-color) !important;
+    }
+    body[class*="website-theme-"] .bg-primary {
+      background-color: var(--accent-color) !important;
+    }
+    body[class*="website-theme-"] .border-primary {
+      border-color: var(--accent-color) !important;
+    }
+    body.website-theme-wellness_green .service-item,
+    body.website-theme-wellness_green .team-member,
+    body.website-theme-childrens_hospital .service-item,
+    body.website-theme-childrens_hospital .team-member {
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    body.website-theme-premium_care .service-item,
+    body.website-theme-premium_care .team-member {
+      border-radius: 3px;
+    }
+    body.website-theme-community_health .service-item,
+    body.website-theme-community_health .team-member {
+      border-radius: 8px;
+      border-top: 3px solid var(--accent-color);
+    }
+    body.website-theme-preview .topbar .theme-status {
+      font-weight: 700;
+      color: #fff;
+    }
   </style>
 
   {% block extra_css %}{% endblock %}
 </head>
 
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}{% if website_theme %} website-theme-{{ website_theme.template_code|lower }}{% endif %}{% if website_theme_preview %} website-theme-preview{% endif %}">
 
   <!-- Header -->
   <header id="header" class="header fixed-top">
@@ -102,8 +189,12 @@
           <i class="bi bi-phone d-flex align-items-center ms-4">
             <span>+91 22 2847 9000</span>
           </i>
-          <span class="ms-4 text-white-50 d-none d-lg-inline-block">
-            <i class="bi bi-shield-check text-success me-1"></i> Multi-Hospital Network
+          <span class="ms-4 text-white-50 d-none d-lg-inline-block theme-status">
+            {% if website_theme_preview %}
+              Preview: {{ website_theme.name }} · <a class="text-white text-decoration-underline" href="{% url 'clear_website_theme' %}">Exit preview</a>
+            {% else %}
+              <i class="bi bi-shield-check text-success me-1"></i> Multi-Hospital Network
+            {% endif %}
           </span>
         </div>
         <div class="social-links d-none d-md-flex align-items-center">

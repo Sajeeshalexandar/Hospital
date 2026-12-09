@@ -96,6 +96,7 @@
                   <option value="{{ t.pk }}" {% if form.template.value|stringformat:'s' == t.pk|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>
                 {% endfor %}
               </select>
+              <div class="form-text">Choose a design, or open a full demo landing page below.</div>
             </div>
 
             <div class="col-md-4">
@@ -108,6 +109,82 @@
             </div>
           </div>
 
+          <div class="mt-4">
+            <h6 class="fw-bold mb-1">Website design demos</h6>
+            <p class="text-muted small mb-3">Select a design to preview the full website, including its existing navigation and features.</p>
+            <div class="row g-3">
+              {% for t in form.fields.template.queryset %}
+              <div class="col-md-6 col-xl-4">
+                <a class="d-block h-100 p-3 border rounded-3 text-decoration-none text-dark shadow-sm"
+                   href="{% url 'super_admin_template_demo' t.template_code %}">
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <span class="fw-semibold">{{ t.name }}</span>
+                    <i class="bi bi-box-arrow-up-right text-primary"></i>
+                  </div>
+                  <span class="small text-muted">Open landing page demo</span>
+                </a>
+              </div>
+              {% empty %}
+              <div class="col-12"><p class="text-muted small mb-0">No active website designs are available.</p></div>
+              {% endfor %}
+            </div>
+          </div>
+
+          {% if action == 'Create' %}
+          <div class="mt-4 p-3 border rounded-3 bg-light-subtle">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <h6 class="fw-bold mb-0"><i class="bi bi-person-plus text-primary me-2"></i>Hospital Administrator (Optional)</h6>
+                <p class="text-muted small mb-0">Create a Hospital Admin login account and assign them to this hospital immediately.</p>
+              </div>
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="createAdminToggle" name="create_admin" {% if create_admin %}checked{% endif %} style="cursor:pointer; width:2.5em; height:1.25em;">
+                <label class="form-check-label fw-semibold ms-1" for="createAdminToggle" style="cursor:pointer;">Add Admin</label>
+              </div>
+            </div>
+
+            <div id="hospitalAdminFields" class="row g-3 mt-2 {% if not create_admin %}d-none{% endif %}">
+              {% if admin_form.non_field_errors %}
+                <div class="col-12">
+                  <div class="alert alert-danger py-2 mb-0">
+                    {% for error in admin_form.non_field_errors %}{{ error }}{% endfor %}
+                  </div>
+                </div>
+              {% endif %}
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Admin First Name <span class="text-danger">*</span></label>
+                <input type="text" name="admin-first_name" value="{{ admin_form.first_name.value|default:'' }}" class="form-control admin-input {% if admin_form.first_name.errors %}is-invalid{% endif %}" placeholder="e.g. Rajesh" {% if not create_admin %}disabled{% else %}required{% endif %}>
+                {% for error in admin_form.first_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Admin Last Name <span class="text-danger">*</span></label>
+                <input type="text" name="admin-last_name" value="{{ admin_form.last_name.value|default:'' }}" class="form-control admin-input {% if admin_form.last_name.errors %}is-invalid{% endif %}" placeholder="e.g. Sharma" {% if not create_admin %}disabled{% else %}required{% endif %}>
+                {% for error in admin_form.last_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-12">
+                <label class="form-label fw-semibold">Admin Login Email <span class="text-danger">*</span></label>
+                <input type="email" name="admin-email" value="{{ admin_form.email.value|default:'' }}" class="form-control admin-input {% if admin_form.email.errors %}is-invalid{% endif %}" placeholder="admin@hospital.com" {% if not create_admin %}disabled{% else %}required{% endif %}>
+                {% for error in admin_form.email.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+                <input type="password" name="admin-password" class="form-control admin-input {% if admin_form.password.errors %}is-invalid{% endif %}" placeholder="Minimum 8 characters" {% if not create_admin %}disabled{% else %}required{% endif %}>
+                {% for error in admin_form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+                <input type="password" name="admin-confirm_password" class="form-control admin-input {% if admin_form.confirm_password.errors %}is-invalid{% endif %}" placeholder="Re-enter password" {% if not create_admin %}disabled{% else %}required{% endif %}>
+                {% for error in admin_form.confirm_password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
           <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
             <a href="{% url 'hospital_list' %}" class="btn btn-light px-4">Cancel</a>
             <button type="submit" class="btn btn-primary px-4">
@@ -119,4 +196,27 @@
     </div>
   </div>
 </div>
+
+{% if action == 'Create' %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const toggle = document.getElementById("createAdminToggle");
+  const container = document.getElementById("hospitalAdminFields");
+  if (!toggle || !container) return;
+  const inputs = container.querySelectorAll(".admin-input");
+
+  function syncAdminFields() {
+    const enabled = toggle.checked;
+    container.classList.toggle("d-none", !enabled);
+    inputs.forEach(function(input) {
+      input.disabled = !enabled;
+      input.required = enabled;
+    });
+  }
+
+  toggle.addEventListener("change", syncAdminFields);
+  syncAdminFields();
+});
+</script>
+{% endif %}
 {% endblock %}

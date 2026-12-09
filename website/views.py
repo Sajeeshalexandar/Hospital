@@ -280,3 +280,9 @@ def portals_gateway(request):
     """
     from accounts.views import ROLE_CONFIGS
     return render(request, "website/portals_gateway.html", {"roles": ROLE_CONFIGS})
+
+
+def clear_website_theme(request):
+    request.session.pop("website_theme_code", None)
+    request.session.pop("website_theme_preview", None)
+    return redirect("landing")

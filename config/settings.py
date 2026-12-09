@@ -107,6 +107,8 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'notifications.context_processors.unread_notifications',
+                'website.context_processors.website_theme',
+                'accounts.context_processors.user_role_context',
             ],
         },
     },
@@ -174,11 +176,12 @@ STORAGES = {
     },
 }
 
+USE_HTTPS = os.environ.get("USE_HTTPS", "True" if render_hostname else "False").lower() in {"true", "1", "yes"}
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = not DEBUG and bool(render_hostname)
-SECURE_HSTS_SECONDS = 31_536_000 if not DEBUG and render_hostname else 0
-SESSION_COOKIE_SECURE = not DEBUG and bool(render_hostname)
-CSRF_COOKIE_SECURE = not DEBUG and bool(render_hostname)
+SECURE_SSL_REDIRECT = not DEBUG and USE_HTTPS
+SECURE_HSTS_SECONDS = 31_536_000 if not DEBUG and USE_HTTPS else 0
+SESSION_COOKIE_SECURE = not DEBUG and USE_HTTPS
+CSRF_COOKIE_SECURE = not DEBUG and USE_HTTPS
 
 
 AUTH_USER_MODEL = 'accounts.User'

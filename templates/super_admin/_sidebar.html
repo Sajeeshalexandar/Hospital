@@ -21,14 +21,9 @@
 </a>
 
 <div class="nav-section-label">Users & Access</div>
-<a href="/admin/accounts/user/" class="nav-link">
-  <i class="bi bi-people"></i> All Users (DB)
+<a href="{% url 'super_admin_users' %}" class="nav-link {% if request.resolver_match.url_name == 'super_admin_users' %}active{% endif %}">
+  <i class="bi bi-people"></i> All Users
 </a>
-<a href="/admin/memberships/hospitalmembership/" class="nav-link">
-  <i class="bi bi-person-badge"></i> Memberships (DB)
-</a>
-
-<div class="nav-section-label">System</div>
-<a href="/admin/" class="nav-link" target="_blank">
-  <i class="bi bi-gear"></i> Django Admin Panel <i class="bi bi-box-arrow-up-right ms-auto" style="font-size: 11px;"></i>
+<a href="{% url 'super_admin_memberships' %}" class="nav-link {% if request.resolver_match.url_name == 'super_admin_memberships' %}active{% endif %}">
+  <i class="bi bi-person-badge"></i> Memberships
 </a>

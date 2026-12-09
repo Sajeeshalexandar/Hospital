@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Users — Super Admin{% endblock %}
+{% block page_title %}Platform Users{% endblock %}
+{% block sidebar_links %}{% include "super_admin/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h4 class="fw-bold mb-1">Platform Users</h4>
+  <p class="text-muted mb-0">Search user accounts and review their hospital roles.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2">
+      <div class="col-md-9">
+        <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search name, username, or email">
+      </div>
+      <div class="col-md-3 d-grid">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i> Search users</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th class="ps-4">User</th><th>Username</th><th>Hospital roles</th><th>Status</th><th class="pe-4">Joined</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td class="ps-4"><div class="fw-semibold">{{ user.get_full_name|default:user.email }}</div><small class="text-muted">{{ user.email }}</small></td>
+          <td>{{ user.username }}</td>
+          <td>
+            {% for membership in user.hospital_memberships.all %}
+              <span class="badge bg-light text-dark border mb-1">{{ membership.get_role_display }} · {{ membership.hospital.name }}</span>
+            {% empty %}
+              <span class="text-muted">No hospital membership</span>
+            {% endfor %}
+          </td>
+          <td>
+            {% if user.is_active %}<span class="badge bg-success-subtle text-success">Active</span>{% else %}<span class="badge bg-secondary-subtle text-secondary">Inactive</span>{% endif %}
+            {% if user.is_superuser %}<span class="badge bg-primary-subtle text-primary">Super admin</span>{% endif %}
+          </td>
+          <td class="pe-4 text-muted">{{ user.date_joined|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-5">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if users.has_other_pages %}
+  <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+    <span class="small text-muted">Page {{ users.number }} of {{ users.paginator.num_pages }}</span>
+    <div class="btn-group">
+      {% if users.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?q={{ query|urlencode }}&page={{ users.previous_page_number }}">Previous</a>{% endif %}
+      {% if users.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?q={{ query|urlencode }}&page={{ users.next_page_number }}">Next</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

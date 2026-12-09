@@ -97,13 +97,15 @@ def patient_create(request):
 
                 # Generate or assign User record for patient full name
                 if email:
-                    user, _ = User.objects.get_or_create(
+                    if User.objects.filter(email__iexact=email).exists():
+                        form.add_error("email", "A user account with this email already exists.")
+                        messages.error(request, "Please fix the errors in the form.")
+                        return render(request, "patients/form.html", {"form": form, "hospital": hospital, "action": "Register"})
+                    user = User.objects.create_user(
+                        username=email,
                         email=email,
-                        defaults={
-                            "username": email,
-                            "first_name": first_name,
-                            "last_name": last_name,
-                        },
+                        first_name=first_name,
+                        last_name=last_name,
                     )
                 else:
                     synthetic_email = f"{code.lower()}@patient.local"
@@ -145,7 +147,9 @@ def patient_detail(request, pk):
     """View patient details, demographics, and emergency contact."""
     hospital = get_user_hospital(request.user)
     patient = get_object_or_404(
-        PatientProfile.objects.select_related("user", "hospital"),
+        PatientProfile.objects.select_related("user", "hospital").prefetch_related(
+            "appointments__doctor__user", "appointments__department"
+        ),
         pk=pk,
         hospital=hospital,
     )
@@ -169,15 +173,28 @@ def patient_edit(request, pk):
 
     if request.method == "POST":
         if form.is_valid():
+            new_email = form.cleaned_data.get("email")
+            if new_email and patient.user and User.objects.filter(email__iexact=new_email).exclude(pk=patient.user.pk).exists():
+                form.add_error("email", "A user account with this email already exists.")
+                messages.error(request, "Please fix the errors below.")
+                return render(request, "patients/form.html", {"form": form, "patient": patient, "hospital": hospital, "action": "Edit"})
+
             with transaction.atomic():
                 if patient.user:
                     patient.user.first_name = form.cleaned_data["first_name"]
                     patient.user.last_name = form.cleaned_data["last_name"]
-                    new_email = form.cleaned_data.get("email")
-                    if new_email and not User.objects.filter(email=new_email).exclude(pk=patient.user.pk).exists():
+                    if new_email:
                         patient.user.email = new_email
                     patient.user.save()
                 form.save()
+                log_audit(
+                    request,
+                    "UPDATE_PATIENT",
+                    "PatientProfile",
+                    patient.pk,
+                    f"Updated patient {patient.patient_id_code}",
+                    hospital=hospital,
+                )
 
             messages.success(request, f"Details for patient '{patient.patient_id_code}' updated.")
             return redirect("patient_detail", pk=patient.pk)
@@ -197,7 +214,15 @@ def patient_delete(request, pk):
     if request.method == "POST":
         code = patient.patient_id_code
         patient.is_active = False
-        patient.save()
+        patient.save(update_fields=["is_active", "updated_at"])
+        log_audit(
+            request,
+            "DEACTIVATE_PATIENT",
+            "PatientProfile",
+            patient.pk,
+            f"Deactivated patient {code}",
+            hospital=hospital,
+        )
         messages.success(request, f"Patient '{code}' has been deactivated.")
         return redirect("patient_list")
 

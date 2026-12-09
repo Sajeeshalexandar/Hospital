@@ -124,32 +124,36 @@ def prescription_detail(request, pk):
             return redirect("prescription_detail", pk=pk)
 
         new_status = request.POST.get("update_status")
-        if new_status in Prescription.Status.values:
-            rx.status = new_status
-            if new_status == Prescription.Status.ISSUED:
-                rx.issued_at = timezone.now()
-            rx.save()
+        allowed_targets = {Prescription.Status.ISSUED, Prescription.Status.CANCELLED}
+        if rx.status != Prescription.Status.DRAFT or new_status not in allowed_targets:
+            messages.error(request, "Only draft prescriptions can be issued or cancelled.")
+            return redirect("prescription_detail", pk=pk)
 
-            log_audit(
-                request,
-                f"PRESCRIPTION_{rx.status}",
-                "Prescription",
-                rx.pk,
-                f"Prescription {rx.prescription_number} status changed to {rx.get_status_display()}",
+        rx.status = new_status
+        if new_status == Prescription.Status.ISSUED:
+            rx.issued_at = timezone.now()
+        rx.save()
+
+        log_audit(
+            request,
+            f"PRESCRIPTION_{rx.status}",
+            "Prescription",
+            rx.pk,
+            f"Prescription {rx.prescription_number} status changed to {rx.get_status_display()}",
+            hospital=hospital,
+        )
+
+        if new_status == Prescription.Status.ISSUED and rx.patient.user:
+            create_notification(
+                rx.patient.user,
+                "Prescription Issued",
+                f"Dr. {rx.doctor.user.get_full_name() if rx.doctor.user else 'Doctor'} has issued prescription {rx.prescription_number}.",
                 hospital=hospital,
+                notification_type="PRESCRIPTION",
             )
 
-            if new_status == Prescription.Status.ISSUED and rx.patient.user:
-                create_notification(
-                    rx.patient.user,
-                    "Prescription Issued",
-                    f"Dr. {rx.doctor.user.get_full_name() if rx.doctor.user else 'Doctor'} has issued prescription {rx.prescription_number}.",
-                    hospital=hospital,
-                    notification_type="PRESCRIPTION",
-                )
-
-            messages.success(request, f"Prescription status updated to '{rx.get_status_display()}'.")
-            return redirect("prescription_detail", pk=pk)
+        messages.success(request, f"Prescription status updated to '{rx.get_status_display()}'.")
+        return redirect("prescription_detail", pk=pk)
 
     context = {
         "rx": rx,

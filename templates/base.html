@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}Hospital Management{% endblock %}</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
   <!-- Bootstrap 5 CSS -->
   <link
@@ -272,12 +273,14 @@
 
   <!-- Auto-dismiss alerts after 5 seconds -->
   <script>
-    setTimeout(() => {
-      document.querySelectorAll('.alert-container .alert').forEach(el => {
-        const bsAlert = new bootstrap.Alert(el);
-        bsAlert.close();
-      });
-    }, 5000);
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        document.querySelectorAll('.alert-container .alert').forEach(el => {
+          const bsAlert = new bootstrap.Alert(el);
+          bsAlert.close();
+        });
+      }, 5000);
+    });
   </script>
 
   {% block extra_js %}{% endblock %}

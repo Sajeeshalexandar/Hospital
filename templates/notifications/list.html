@@ -57,9 +57,12 @@
               </div>
             </div>
             {% if not notif.is_read %}
-            <a href="{% url 'mark_as_read' notif.pk %}" class="btn btn-sm btn-outline-primary" title="Mark as Read">
-              <i class="bi bi-check2"></i>
-            </a>
+            <form method="post" action="{% url 'mark_as_read' notif.pk %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-primary" title="Mark as Read">
+                <i class="bi bi-check2"></i>
+              </button>
+            </form>
             {% endif %}
           </div>
         </div>

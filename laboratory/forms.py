@@ -27,6 +27,10 @@ class LabTestOrderForm(forms.ModelForm):
                 hospital=hospital
             ).select_related("patient", "doctor")
             self.fields["appointment"].required = False
+        else:
+            self.fields["patient"].queryset = PatientProfile.objects.none()
+            self.fields["doctor"].queryset = DoctorProfile.objects.none()
+            self.fields["appointment"].queryset = Appointment.objects.none()
 
         self.fields["patient"].label_from_instance = (
             lambda obj: f"{obj.user.get_full_name() if obj.user else 'Patient'} ({obj.patient_id_code})"
